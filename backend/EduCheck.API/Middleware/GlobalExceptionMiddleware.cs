@@ -1,4 +1,5 @@
 using System.Net;
+using EduCheck.Application.Common.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EduCheck.API.Middleware;
@@ -20,26 +21,42 @@ public sealed class GlobalExceptionMiddleware(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Ushlanmagan xato: {Method} {Path}", context.Request.Method, context.Request.Path);
-
             if (context.Response.HasStarted)
             {
+                logger.LogError(ex, "Javob yuborilayotganda xato: {Method} {Path}", context.Request.Method, context.Request.Path);
                 throw;
             }
 
             var (status, title) = ex switch
             {
+                AuthenticationFailedException => (HttpStatusCode.Unauthorized, "Autentifikatsiya muvaffaqiyatsiz"),
+                ConflictException => (HttpStatusCode.Conflict, "Ziddiyat"),
+                NotFoundException => (HttpStatusCode.NotFound, "Topilmadi"),
+                ForbiddenException => (HttpStatusCode.Forbidden, "Ruxsat yo'q"),
+                ConcurrencyConflictException => (HttpStatusCode.Conflict, "Ziddiyat"),
                 ArgumentException => (HttpStatusCode.BadRequest, "Noto'g'ri so'rov"),
                 KeyNotFoundException => (HttpStatusCode.NotFound, "Topilmadi"),
                 UnauthorizedAccessException => (HttpStatusCode.Forbidden, "Ruxsat yo'q"),
                 _ => (HttpStatusCode.InternalServerError, "Serverda kutilmagan xato yuz berdi")
             };
 
+            // Kutilgan (biznes) xatolar foydalanuvchiga tushunarli xabar bilan qaytariladi va ogohlantirish sifatida loglanadi.
+            var isExpected = ex is AuthenticationFailedException or ConflictException or NotFoundException
+                or ForbiddenException or ConcurrencyConflictException;
+            if (isExpected)
+            {
+                logger.LogWarning("{Method} {Path}: {Message}", context.Request.Method, context.Request.Path, ex.Message);
+            }
+            else
+            {
+                logger.LogError(ex, "Ushlanmagan xato: {Method} {Path}", context.Request.Method, context.Request.Path);
+            }
+
             var problem = new ProblemDetails
             {
                 Status = (int)status,
                 Title = title,
-                Detail = environment.IsDevelopment() ? ex.Message : null,
+                Detail = isExpected || environment.IsDevelopment() ? ex.Message : null,
                 Instance = context.Request.Path
             };
             problem.Extensions["traceId"] = context.TraceIdentifier;

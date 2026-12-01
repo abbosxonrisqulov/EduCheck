@@ -52,11 +52,26 @@ docker compose ps        # ikkala servis "healthy" bo'lishi kerak
 
 ### 2. Backend
 
+Birinchi marta (bir martalik sozlash): JWT kaliti va boshlang'ich administrator paroli `user-secrets` da saqlanadi,
+repozitoriyga tushmaydi.
+
+```powershell
+cd backend\EduCheck.API
+dotnet user-secrets set "Jwt:SigningKey" "$([guid]::NewGuid().ToString('N'))$([guid]::NewGuid().ToString('N'))"
+dotnet user-secrets set "Seed:AdminPassword" "Admin12345"
+cd ..
+```
+
+Ishga tushirish:
+
 ```bash
 cd backend
 dotnet restore
 dotnet run --project EduCheck.API
 ```
+
+Birinchi ishga tushishda jadvallar yaratiladi va `admin@educheck.local` administratori qo'shiladi
+(parol yuqorida berilgan). Swagger'da sinash: [docs/api/auth.md](docs/api/auth.md).
 
 - Health: <http://localhost:5062/api/v1/health>
 - PostgreSQL + Redis tekshiruvi (JSON, xato sababi bilan): <http://localhost:5062/api/v1/health/ready>
@@ -93,6 +108,15 @@ Development muhitida javobda har bir servis uchun `error` maydoni bor, u aniq sa
 | `database "educheck" does not exist` | Volume oldin boshqa `POSTGRES_DB` bilan yaratilgan. `docker compose down -v` so'ng `docker compose up -d`. |
 | `Failed to connect to 127.0.0.1:5433` | Konteyner ishlamayapti yoki `.env` dagi `POSTGRES_PORT` boshqa. `docker compose ps` bilan tekshiring. |
 
+**API ishga tushmaydi: `Jwt:SigningKey sozlanmagan`**
+
+`backend\EduCheck.API` papkasida `dotnet user-secrets list` bilan tekshiring va yuqoridagi bir martalik sozlash buyruqlarini bajaring.
+
+**Login `admin@educheck.local` bilan ishlamaydi**
+
+`Seed:AdminPassword` berilmagan bo'lsa admin yaratilmaydi (logda ogohlantirish chiqadi). Parolni o'rnatib, API'ni qayta ishga tushiring.
+Admin allaqachon yaratilgan bo'lsa, parolni o'zgartirish uni yangilamaydi.
+
 > `docker compose down -v` lokal bazadagi barcha ma'lumotlarni o'chiradi (hozircha unda hech narsa yo'q).
 
 Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portni ko'pincha Windows'ga o'rnatilgan PostgreSQL egallab turadi.
@@ -100,6 +124,7 @@ Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portn
 ## Xavfsizlik
 
 - Parollar, kalitlar va ulanish satrlari repozitoriyga qo'shilmaydi. `.env` fayl `.gitignore` da.
+- Development'dagi JWT kaliti va admin paroli `dotnet user-secrets` da (kompyuteringizdagi foydalanuvchi papkasida) saqlanadi.
 - `appsettings.Development.json` dagi qiymatlar faqat lokal Docker konteynerlari uchun.
 - Production sozlamalari muhit o'zgaruvchilari orqali beriladi (masalan, `ConnectionStrings__Postgres`).
   `appsettings.Production.json` da maxfiy qiymat yo'q, u faqat log darajasi va migratsiya rejimini belgilaydi.
@@ -110,5 +135,5 @@ Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portn
 |---|---|
 | 1 | Talablar, texnik muhit, Git va loyiha skeleti ✅ |
 | 2 | Clean Architecture, ER-diagramma, PostgreSQL va EF Core migratsiyalari ✅ ([docs/database](docs/database/README.md)) |
-| 3 | Autentifikatsiya, JWT va rollar |
+| 3 | Autentifikatsiya, JWT va rollar ✅ ([docs/api/auth.md](docs/api/auth.md)) |
 | 4–11 | Loyiha rejasi hujjatiga qarang |

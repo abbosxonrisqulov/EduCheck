@@ -14,6 +14,8 @@ public sealed class HealthEndpointTests(HealthEndpointTests.Factory factory) : I
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:Postgres", "Host=localhost;Database=educheck_test;Username=test;Password=test");
+            builder.UseSetting("Jwt:SigningKey", "test-signing-key-test-signing-key-0123456789");
+            builder.UseSetting("Seed:AdminEmail", "");
             builder.UseSetting("ConnectionStrings:Redis", "localhost:6379,abortConnect=false");
         }
     }

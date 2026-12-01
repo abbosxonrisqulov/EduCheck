@@ -21,13 +21,15 @@ try
 
     builder.Services
         .AddApiServices(builder.Configuration)
+        .AddApiAuth(builder.Configuration)
         .AddApplication()
         .AddInfrastructure(builder.Configuration);
 
     var app = builder.Build();
 
-    app.UseGlobalExceptionHandling();
+    // Serilog tashqarida turadi, shunda logga xato middleware qaytargan haqiqiy status kodi yoziladi.
     app.UseSerilogRequestLogging();
+    app.UseGlobalExceptionHandling();
 
     if (app.Environment.IsDevelopment())
     {
@@ -36,6 +38,8 @@ try
     }
 
     app.UseCors(ServiceCollectionExtensions.FrontendCorsPolicy);
+    app.UseAuthentication();
+    app.UseRateLimiter();
     app.UseAuthorization();
 
     app.MapControllers();
@@ -46,7 +50,8 @@ try
         ResponseWriter = HealthCheckResponseWriter.WriteAsync
     });
 
-    // Development'da kutilayotgan migratsiyalar avtomatik qo'llanadi (Database:ApplyMigrationsOnStartup).
+    // Development'da kutilayotgan migratsiyalar avtomatik qo'llanadi (Database:ApplyMigrationsOnStartup)
+    // va Seed bo'limi to'ldirilgan bo'lsa boshlang'ich administrator yaratiladi.
     await app.Services.InitializeDatabaseAsync();
 
     app.Run();

@@ -25,5 +25,9 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.Ignore(t => t.IsRevoked);
+
+        // PostgreSQL'ning tizim ustuni xmin parallellik belgisi sifatida: bitta token bilan
+        // bir vaqtda kelgan ikki "refresh" so'rovidan faqat bittasi muvaffaqiyatli bo'ladi.
+        builder.Property<uint>("xmin").IsRowVersion();
     }
 }
