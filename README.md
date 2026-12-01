@@ -59,7 +59,7 @@ dotnet run --project EduCheck.API
 ```
 
 - Health: <http://localhost:5062/api/v1/health>
-- PostgreSQL + Redis tekshiruvi: <http://localhost:5062/api/v1/health/ready>
+- PostgreSQL + Redis tekshiruvi (JSON, xato sababi bilan): <http://localhost:5062/api/v1/health/ready>
 - Swagger UI: <http://localhost:5062/swagger>
 
 Testlar:
@@ -77,6 +77,22 @@ npm run dev
 ```
 
 <http://localhost:5173> sahifasi backend holatini ko'rsatadi (`/api` so'rovlari Vite proxy orqali backendga boradi).
+
+## Muammolarni hal qilish
+
+**`/api/v1/health/ready` → `Unhealthy`**
+
+Development muhitida javobda har bir servis uchun `error` maydoni bor, u aniq sababni ko'rsatadi:
+
+| `error` matni | Sababi va yechimi |
+|---|---|
+| `password authentication failed for user "educheck"` | Portda boshqa PostgreSQL (kompyuterga o'rnatilgani) ishlayapti yoki eski Docker volume boshqa parol bilan yaratilgan. `docker compose down -v` so'ng `docker compose up -d`. |
+| `database "educheck" does not exist` | Volume oldin boshqa `POSTGRES_DB` bilan yaratilgan. `docker compose down -v` so'ng `docker compose up -d`. |
+| `Failed to connect to 127.0.0.1:5433` | Konteyner ishlamayapti yoki `.env` dagi `POSTGRES_PORT` boshqa. `docker compose ps` bilan tekshiring. |
+
+> `docker compose down -v` lokal bazadagi barcha ma'lumotlarni o'chiradi (hozircha unda hech narsa yo'q).
+
+Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portni ko'pincha Windows'ga o'rnatilgan PostgreSQL egallab turadi.
 
 ## Xavfsizlik
 
