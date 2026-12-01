@@ -2,6 +2,7 @@ using EduCheck.API.Extensions;
 using EduCheck.API.HealthChecks;
 using EduCheck.Application;
 using EduCheck.Infrastructure;
+using EduCheck.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
@@ -20,13 +21,15 @@ try
 
     builder.Services
         .AddApiServices(builder.Configuration)
+        .AddApiAuth(builder.Configuration)
         .AddApplication()
         .AddInfrastructure(builder.Configuration);
 
     var app = builder.Build();
 
-    app.UseGlobalExceptionHandling();
+    // Serilog tashqarida turadi, shunda logga xato middleware qaytargan haqiqiy status kodi yoziladi.
     app.UseSerilogRequestLogging();
+    app.UseGlobalExceptionHandling();
 
     if (app.Environment.IsDevelopment())
     {
@@ -35,6 +38,8 @@ try
     }
 
     app.UseCors(ServiceCollectionExtensions.FrontendCorsPolicy);
+    app.UseAuthentication();
+    app.UseRateLimiter();
     app.UseAuthorization();
 
     app.MapControllers();
@@ -44,6 +49,10 @@ try
         Predicate = check => check.Tags.Contains("ready"),
         ResponseWriter = HealthCheckResponseWriter.WriteAsync
     });
+
+    // Development'da kutilayotgan migratsiyalar avtomatik qo'llanadi (Database:ApplyMigrationsOnStartup)
+    // va Seed bo'limi to'ldirilgan bo'lsa boshlang'ich administrator yaratiladi.
+    await app.Services.InitializeDatabaseAsync();
 
     app.Run();
 }
