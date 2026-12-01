@@ -1,3 +1,4 @@
+using EduCheck.Infrastructure.HealthChecks;
 using EduCheck.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -17,7 +18,7 @@ public static class DependencyInjection
         services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(postgres));
 
         services.AddHealthChecks()
-            .AddDbContextCheck<ApplicationDbContext>("postgres", tags: ["ready"])
+            .AddCheck("postgres", new PostgresHealthCheck(postgres), tags: ["ready"])
             .AddRedis(redis, "redis", tags: ["ready"]);
 
         return services;

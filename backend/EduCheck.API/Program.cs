@@ -1,4 +1,5 @@
 using EduCheck.API.Extensions;
+using EduCheck.API.HealthChecks;
 using EduCheck.Application;
 using EduCheck.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -6,7 +7,7 @@ using Serilog;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
-    .CreateBootstrapLogger();
+    .CreateLogger(); // faqat ishga tushish bosqichidagi xatolar uchun; keyin UseSerilog almashtiradi
 
 try
 {
@@ -40,7 +41,8 @@ try
     // PostgreSQL va Redis ulanishini tekshiradi (readiness).
     app.MapHealthChecks("/api/v1/health/ready", new HealthCheckOptions
     {
-        Predicate = check => check.Tags.Contains("ready")
+        Predicate = check => check.Tags.Contains("ready"),
+        ResponseWriter = HealthCheckResponseWriter.WriteAsync
     });
 
     app.Run();
