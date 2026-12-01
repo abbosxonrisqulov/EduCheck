@@ -1,8 +1,14 @@
+using EduCheck.Application.Interfaces.Auth;
+using EduCheck.Application.Interfaces.Persistence;
 using EduCheck.Infrastructure.HealthChecks;
+using EduCheck.Infrastructure.Identity;
 using EduCheck.Infrastructure.Persistence;
+using EduCheck.Infrastructure.Persistence.Interceptors;
+using EduCheck.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace EduCheck.Infrastructure;
 
@@ -10,12 +16,40 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        var postgres = configuration.GetConnectionString("Postgres")
-            ?? throw new InvalidOperationException("ConnectionStrings:Postgres sozlanmagan.");
-        var redis = configuration.GetConnectionString("Redis")
-            ?? throw new InvalidOperationException("ConnectionStrings:Redis sozlanmagan.");
+        var postgres = configuration.GetConnectionString("Postgres");
+        if (string.IsNullOrWhiteSpace(postgres))
+        {
+            throw new InvalidOperationException(
+                "ConnectionStrings:Postgres sozlanmagan. Production'da uni ConnectionStrings__Postgres muhit o'zgaruvchisi orqali bering.");
+        }
 
-        services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(postgres));
+        var redis = configuration.GetConnectionString("Redis");
+        if (string.IsNullOrWhiteSpace(redis))
+        {
+            throw new InvalidOperationException(
+                "ConnectionStrings:Redis sozlanmagan. Production'da uni ConnectionStrings__Redis muhit o'zgaruvchisi orqali bering.");
+        }
+
+        services.Configure<DatabaseOptions>(configuration.GetSection(DatabaseOptions.SectionName));
+        services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
+
+        services.AddSingleton<AuditableEntityInterceptor>();
+        services.AddDbContext<ApplicationDbContext>((sp, options) => options
+            .UseNpgsql(postgres, npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history"))
+            .UseSnakeCaseNamingConvention()
+            .AddInterceptors(sp.GetRequiredService<AuditableEntityInterceptor>()));
+
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IActivityLogRepository, ActivityLogRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
         services.AddHealthChecks()
             .AddCheck("postgres", new PostgresHealthCheck(postgres), tags: ["ready"])

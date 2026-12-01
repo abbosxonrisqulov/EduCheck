@@ -1,0 +1,38 @@
+using EduCheck.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace EduCheck.Tests.Auth;
+
+/// <summary>
+/// Haqiqiy API, lekin PostgreSQL o'rniga xotiradagi (InMemory) baza. Shu sababli testlar Docker'siz ishlaydi.
+/// </summary>
+public sealed class AuthApiFactory : WebApplicationFactory<Program>
+{
+    public const string AdminEmail = "admin@test.local";
+    public const string AdminPassword = "AdminPass123";
+
+    private readonly string _databaseName = $"educheck-tests-{Guid.NewGuid()}";
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.UseSetting("ConnectionStrings:Postgres", "Host=localhost;Database=unused;Username=test;Password=test");
+        builder.UseSetting("ConnectionStrings:Redis", "localhost:6379,abortConnect=false");
+        builder.UseSetting("Jwt:SigningKey", "test-signing-key-test-signing-key-0123456789");
+        builder.UseSetting("Seed:AdminEmail", AdminEmail);
+        builder.UseSetting("Seed:AdminPassword", AdminPassword);
+        builder.UseSetting("RateLimiting:AuthPermitPerMinute", "1000");
+
+        builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<DbContextOptions<ApplicationDbContext>>();
+            services.RemoveAll<IDbContextOptionsConfiguration<ApplicationDbContext>>();
+            services.AddDbContext<ApplicationDbContext>(o => o.UseInMemoryDatabase(_databaseName));
+        });
+    }
+}
