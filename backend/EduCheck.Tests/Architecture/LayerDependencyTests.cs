@@ -25,5 +25,6 @@ public sealed class LayerDependencyTests
         var refs = References(Application).ToList();
         Assert.DoesNotContain("EduCheck.Infrastructure", refs);
         Assert.DoesNotContain("EduCheck.API", refs);
+        Assert.DoesNotContain(refs, r => r.StartsWith("Microsoft.EntityFrameworkCore") || r.StartsWith("Microsoft.AspNetCore"));
     }
 }

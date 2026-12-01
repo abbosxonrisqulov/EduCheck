@@ -15,6 +15,7 @@ public sealed class ReadinessEndpointTests(ReadinessEndpointTests.Factory factor
             // Ataylab ishlamaydigan port: tekshiruv xato sababini qaytarishi kerak.
             builder.UseSetting("ConnectionStrings:Postgres", "Host=127.0.0.1;Port=1;Database=educheck;Username=educheck;Password=x;Timeout=2");
             builder.UseSetting("ConnectionStrings:Redis", "127.0.0.1:1,abortConnect=false,connectTimeout=1000");
+            builder.UseSetting("Database:ApplyMigrationsOnStartup", "false");
         }
     }
 

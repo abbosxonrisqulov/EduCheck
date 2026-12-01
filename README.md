@@ -62,6 +62,9 @@ dotnet run --project EduCheck.API
 - PostgreSQL + Redis tekshiruvi (JSON, xato sababi bilan): <http://localhost:5062/api/v1/health/ready>
 - Swagger UI: <http://localhost:5062/swagger>
 
+Development muhitida API ishga tushganda EF Core migratsiyalari bazaga avtomatik qo'llanadi
+(jadvallar yaratiladi). Qo'lda qo'llash va yangi migratsiya qo'shish: [docs/database](docs/database/README.md).
+
 Testlar:
 
 ```bash
@@ -99,12 +102,13 @@ Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portn
 - Parollar, kalitlar va ulanish satrlari repozitoriyga qo'shilmaydi. `.env` fayl `.gitignore` da.
 - `appsettings.Development.json` dagi qiymatlar faqat lokal Docker konteynerlari uchun.
 - Production sozlamalari muhit o'zgaruvchilari orqali beriladi (masalan, `ConnectionStrings__Postgres`).
+  `appsettings.Production.json` da maxfiy qiymat yo'q, u faqat log darajasi va migratsiya rejimini belgilaydi.
 
 ## Reja
 
 | Hafta | Ish |
 |---|---|
 | 1 | Talablar, texnik muhit, Git va loyiha skeleti ✅ |
-| 2 | Clean Architecture, ER-diagramma, PostgreSQL va EF Core migratsiyalari |
+| 2 | Clean Architecture, ER-diagramma, PostgreSQL va EF Core migratsiyalari ✅ ([docs/database](docs/database/README.md)) |
 | 3 | Autentifikatsiya, JWT va rollar |
 | 4–11 | Loyiha rejasi hujjatiga qarang |

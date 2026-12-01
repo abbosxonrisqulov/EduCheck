@@ -2,6 +2,7 @@ using EduCheck.API.Extensions;
 using EduCheck.API.HealthChecks;
 using EduCheck.Application;
 using EduCheck.Infrastructure;
+using EduCheck.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
@@ -44,6 +45,9 @@ try
         Predicate = check => check.Tags.Contains("ready"),
         ResponseWriter = HealthCheckResponseWriter.WriteAsync
     });
+
+    // Development'da kutilayotgan migratsiyalar avtomatik qo'llanadi (Database:ApplyMigrationsOnStartup).
+    await app.Services.InitializeDatabaseAsync();
 
     app.Run();
 }
