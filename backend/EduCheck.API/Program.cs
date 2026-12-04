@@ -8,6 +8,12 @@ using EduCheck.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
+// Docker HEALTHCHECK: `dotnet EduCheck.API.dll --healthcheck` (obrazda curl shart emas).
+if (args.Contains("--healthcheck"))
+{
+    return await HealthProbe.RunAsync();
+}
+
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .CreateLogger(); // faqat ishga tushish bosqichidagi xatolar uchun; keyin UseSerilog almashtiradi
@@ -97,10 +103,13 @@ try
 catch (Exception ex) when (ex is not HostAbortedException)
 {
     Log.Fatal(ex, "EduCheck.API ishga tushmadi");
+    return 1;
 }
 finally
 {
     Log.CloseAndFlush();
 }
+
+return 0;
 
 public partial class Program;

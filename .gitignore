@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
 appsettings.*.local.json
 *.pfx
 *.key
@@ -42,3 +43,6 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 infrastructure/judge0/judge0.conf
+
+# --- Zaxira nusxalari (production) ---
+backups/

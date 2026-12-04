@@ -138,6 +138,24 @@ Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portn
 - Production sozlamalari muhit o'zgaruvchilari orqali beriladi (masalan, `ConnectionStrings__Postgres`).
   `appsettings.Production.json` da maxfiy qiymat yo'q, u faqat log darajasi va migratsiya rejimini belgilaydi.
 
+## Serverga joylashtirish
+
+Production stek (Caddy HTTPS, API, PostgreSQL, Redis, Judge0, kunlik zaxira, ixtiyoriy Uptime Kuma):
+
+```bash
+cp .env.production.example .env.production        # domen, parollar, JWT kaliti
+cp infrastructure/judge0/judge0.conf.example infrastructure/judge0/judge0.conf
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+```
+
+Server talablari (cgroup v1), DNS, yangilash, zaxiradan tiklash, loglar va monitoring: [docs/deployment](docs/deployment/README.md).
+
+## Hujjatlar
+
+[Arxitektura](docs/architecture/README.md) · [API](docs/api/README.md) · [Baholash algoritmi](docs/architecture/grading.md) ·
+[Ma'lumotlar bazasi](docs/database/README.md) · [Xavfsizlik](docs/security/README.md) · [Testlar](docs/testing/README.md) ·
+[Foydalanuvchi qo'llanmasi](docs/user-guide/README.md) · [BMI](docs/bmi/README.md)
+
 ## Reja
 
 | Hafta | Ish |
@@ -152,4 +170,4 @@ Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portn
 | 8 | AI yordamchi (OpenAI / Gemini / mahalliy model) va fon vazifalari ✅ ([docs/architecture/ai-assistant.md](docs/architecture/ai-assistant.md)) |
 | 9 | Statistika, reyting, PDF/Excel eksport, bildirishnomalar, uz/ru/en tillari ✅ ([docs/api/statistics.md](docs/api/statistics.md)) |
 | 10 | Xavfsizlik, audit jurnali, zaxira nusxalari va testlar (backend + Vitest) ✅ ([docs/security](docs/security/README.md), [docs/testing](docs/testing/README.md)) |
-| 11 | Loyiha rejasi hujjatiga qarang |
+| 11 | Serverga joylashtirish (Docker, HTTPS, zaxira, monitoring), hujjatlar, foydalanuvchi qo'llanmasi va BMI materiallari ✅ ([docs/deployment](docs/deployment/README.md), [docs/user-guide](docs/user-guide/README.md), [docs/bmi](docs/bmi/README.md)) |
