@@ -9,7 +9,10 @@ namespace EduCheck.Application.Services;
 
 public interface IUserService
 {
-    Task<PagedResult<UserDto>> ListAsync(int page, int pageSize, CancellationToken ct = default);
+    Task<PagedResult<UserDto>> ListAsync(UserFilter filter, int page, int pageSize, CancellationToken ct = default);
+    /// <summary>Faol talabalar ichidan qidirish (o'qituvchi guruhga talaba qo'shishda ishlatadi).</summary>
+    Task<IReadOnlyList<UserSummaryDto>> SearchStudentsAsync(string? search, int limit, CancellationToken ct = default);
+    Task<UserDto> SetActiveAsync(Guid id, bool isActive, Guid changedBy, CancellationToken ct = default);
     Task<UserDto> GetAsync(Guid id, CancellationToken ct = default);
     Task<UserDto> CreateAsync(CreateUserRequest request, Guid createdBy, CancellationToken ct = default);
     Task<UserDto> ChangeRoleAsync(Guid id, UserRole role, Guid changedBy, CancellationToken ct = default);
@@ -25,14 +28,64 @@ public sealed class UserService(
 {
     public const int MaxPageSize = 100;
 
-    public async Task<PagedResult<UserDto>> ListAsync(int page, int pageSize, CancellationToken ct = default)
+    public async Task<PagedResult<UserDto>> ListAsync(UserFilter filter, int page, int pageSize, CancellationToken ct = default)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
+        filter = filter with { Search = NormalizeSearch(filter.Search) };
 
-        var items = await users.ListAsync((page - 1) * pageSize, pageSize, ct);
-        var total = await users.CountAsync(ct);
+        var items = await users.ListAsync(filter, (page - 1) * pageSize, pageSize, ct);
+        var total = await users.CountAsync(filter, ct);
         return new PagedResult<UserDto>(items.Select(UserDto.FromEntity).ToList(), total, page, pageSize);
+    }
+
+    public async Task<IReadOnlyList<UserSummaryDto>> SearchStudentsAsync(string? search, int limit, CancellationToken ct = default)
+    {
+        var filter = new UserFilter(UserRole.Student, NormalizeSearch(search), IsActive: true);
+        var items = await users.ListAsync(filter, 0, Math.Clamp(limit, 1, MaxPageSize), ct);
+        return items.Select(u => new UserSummaryDto(u.Id, u.Email, u.FirstName, u.LastName)).ToList();
+    }
+
+    public async Task<UserDto> SetActiveAsync(Guid id, bool isActive, Guid changedBy, CancellationToken ct = default)
+    {
+        if (id == changedBy)
+        {
+            throw new ForbiddenException("O'z hisobingizni bloklay olmaysiz.");
+        }
+
+        var user = await users.GetByIdAsync(id, ct) ?? throw new NotFoundException("Foydalanuvchi topilmadi.");
+        if (user.IsActive == isActive)
+        {
+            return UserDto.FromEntity(user);
+        }
+
+        user.IsActive = isActive;
+        if (!isActive)
+        {
+            // Bloklangan foydalanuvchining barcha sessiyalari darhol tugatiladi.
+            var now = time.GetUtcNow().UtcDateTime;
+            foreach (var token in await refreshTokens.GetActiveForUserAsync(id, now, ct))
+            {
+                token.Revoke(now, "User deactivated");
+            }
+        }
+
+        activityLogs.Add(new ActivityLog
+        {
+            Action = isActive ? "user.activated" : "user.deactivated",
+            UserId = changedBy,
+            EntityName = nameof(User),
+            EntityId = user.Id
+        });
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return UserDto.FromEntity(user);
+    }
+
+    private static string? NormalizeSearch(string? search)
+    {
+        var trimmed = search?.Trim();
+        return string.IsNullOrEmpty(trimmed) ? null : trimmed[..Math.Min(trimmed.Length, 100)];
     }
 
     public async Task<UserDto> GetAsync(Guid id, CancellationToken ct = default)

@@ -14,3 +14,9 @@ public sealed class ForbiddenException(string message) : Exception(message);
 
 /// <summary>Obyektni bir vaqtda boshqa so'rov o'zgartirib qo'ydi (optimistik parallellik).</summary>
 public sealed class ConcurrencyConflictException(string message, Exception? inner = null) : Exception(message, inner);
+
+/// <summary>So'rov biznes qoidasiga zid, masalan muddat o'tmishda yoki test holati yo'q (HTTP 400).</summary>
+public sealed class ValidationFailedException(string message) : Exception(message);
+
+/// <summary>Tashqi servis (masalan, Judge0) vaqtincha ishlamayapti (HTTP 503).</summary>
+public sealed class ServiceUnavailableException(string message) : Exception(message);

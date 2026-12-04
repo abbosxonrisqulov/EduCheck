@@ -15,6 +15,7 @@ public interface IAuthService
     Task<AuthResponse> RefreshAsync(string refreshToken, string? ip, CancellationToken ct = default);
     Task LogoutAsync(Guid userId, string refreshToken, string? ip, CancellationToken ct = default);
     Task<UserDto> GetCurrentUserAsync(Guid userId, CancellationToken ct = default);
+    Task<UserDto> UpdateLanguageAsync(Guid userId, string language, CancellationToken ct = default);
 }
 
 public sealed class AuthService(
@@ -162,6 +163,19 @@ public sealed class AuthService(
     {
         var user = await users.GetByIdAsync(userId, ct)
             ?? throw new NotFoundException("Foydalanuvchi topilmadi.");
+        return UserDto.FromEntity(user);
+    }
+
+    public async Task<UserDto> UpdateLanguageAsync(Guid userId, string language, CancellationToken ct = default)
+    {
+        if (!User.SupportedLanguages.Contains(language))
+        {
+            throw new ValidationFailedException("Til uz, ru yoki en bo'lishi kerak.");
+        }
+
+        var user = await users.GetByIdAsync(userId, ct) ?? throw new NotFoundException("Foydalanuvchi topilmadi.");
+        user.PreferredLanguage = language;
+        await unitOfWork.SaveChangesAsync(ct);
         return UserDto.FromEntity(user);
     }
 

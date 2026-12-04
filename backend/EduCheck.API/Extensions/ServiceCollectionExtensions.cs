@@ -45,7 +45,11 @@ public static class ServiceCollectionExtensions
 
         var origins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
         services.AddCors(options => options.AddPolicy(FrontendCorsPolicy, policy =>
-            policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
+            policy.WithOrigins(origins)
+                .WithMethods("GET", "POST", "PUT", "DELETE")
+                .WithHeaders("Authorization", "Content-Type", "Accept", "Accept-Language")
+                .WithExposedHeaders("Content-Disposition", "Retry-After")
+                .SetPreflightMaxAge(TimeSpan.FromHours(1))));
 
         services.AddSingleton<IAppEnvironment, AspNetAppEnvironment>();
         return services;

@@ -1,0 +1,52 @@
+# Judge0 CE 1.13.1: talaba kodini izolyatsiyalangan sandbox'da bajaradi.
+# Ishga tushirish (loyiha ildizidan):
+#   cp infrastructure/judge0/judge0.conf.example infrastructure/judge0/judge0.conf   # parollarni o'zgartiring
+#   docker compose -f infrastructure/judge0/docker-compose.yml up -d
+#   curl http://localhost:2358/languages        # tillar ro'yxati chiqishi kerak
+#
+# MUHIM: Judge0 1.13 cgroup v1 talab qiladi. Docker Desktop (WSL2) da: %UserProfile%\.wslconfig fayliga
+#   [wsl2]
+#   kernelCommandLine = cgroup_no_v1=none systemd.unified_cgroup_hierarchy=0
+# yozing va `wsl --shutdown` qiling. Linux serverda GRUB'ga systemd.unified_cgroup_hierarchy=0 qo'shiladi.
+# Batafsil: docs/architecture/judge0.md
+name: educheck-judge0
+
+x-judge0: &judge0
+  image: judge0/judge0:1.13.1
+  env_file: judge0.conf
+  privileged: true # isolate sandbox uchun zarur; konteyner faqat lokal tarmoqda ochiladi
+  restart: unless-stopped
+  depends_on:
+    - judge0-db
+    - judge0-redis
+
+services:
+  judge0-server:
+    <<: *judge0
+    container_name: educheck-judge0-server
+    ports:
+      # Faqat 127.0.0.1: Judge0 API internetga ochilmasligi kerak (u ixtiyoriy kodni bajaradi).
+      - "127.0.0.1:2358:2358"
+
+  judge0-workers:
+    <<: *judge0
+    container_name: educheck-judge0-workers
+    command: ["./scripts/workers"]
+
+  judge0-db:
+    image: postgres:16-alpine
+    container_name: educheck-judge0-db
+    env_file: judge0.conf
+    restart: unless-stopped
+    volumes:
+      - judge0_db:/var/lib/postgresql/data
+
+  judge0-redis:
+    image: redis:7-alpine
+    container_name: educheck-judge0-redis
+    env_file: judge0.conf
+    restart: unless-stopped
+    command: ["sh", "-c", "redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+
+volumes:
+  judge0_db:

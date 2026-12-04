@@ -17,6 +17,8 @@ public sealed class ActivityLogConfiguration : IEntityTypeConfiguration<Activity
         builder.Property(l => l.UserAgent).HasMaxLength(512);
         builder.HasIndex(l => new { l.UserId, l.CreatedAtUtc });
         builder.HasIndex(l => new { l.EntityName, l.EntityId });
+        builder.HasIndex(l => new { l.Action, l.CreatedAtUtc });
+        builder.HasIndex(l => l.CreatedAtUtc);
 
         // Foydalanuvchi o'chirilsa ham audit yozuvi qoladi.
         builder.HasOne(l => l.User)

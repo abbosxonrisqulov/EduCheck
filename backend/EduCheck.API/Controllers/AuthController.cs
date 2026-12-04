@@ -17,6 +17,7 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
     private string? ClientIp => HttpContext.Connection.RemoteIpAddress?.ToString();
 
     /// <summary>Yangi talaba sifatida ro'yxatdan o'tish.</summary>
+    [AllowAnonymous]
     [HttpPost("register")]
     [EnableRateLimiting(AuthExtensions.AuthRateLimitPolicy)]
     [ProducesResponseType<UserDto>(StatusCodes.Status201Created)]
@@ -28,6 +29,7 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
     }
 
     /// <summary>Email va parol bilan kirish. Access va refresh token qaytaradi.</summary>
+    [AllowAnonymous]
     [HttpPost("login")]
     [EnableRateLimiting(AuthExtensions.AuthRateLimitPolicy)]
     [ProducesResponseType<AuthResponse>(StatusCodes.Status200OK)]
@@ -36,6 +38,7 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
         auth.LoginAsync(request, ClientIp, ct);
 
     /// <summary>Refresh token bilan yangi token juftligini olish. Eski refresh token bekor qilinadi.</summary>
+    [AllowAnonymous]
     [HttpPost("refresh")]
     [EnableRateLimiting(AuthExtensions.AuthRateLimitPolicy)]
     [ProducesResponseType<AuthResponse>(StatusCodes.Status200OK)]
@@ -59,4 +62,10 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
     [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]
     public Task<UserDto> Me(CancellationToken ct) =>
         auth.GetCurrentUserAsync(User.GetRequiredUserId(), ct);
+
+    /// <summary>Interfeys tilini profilda saqlash (uz, ru, en).</summary>
+    [Authorize]
+    [HttpPut("me/language")]
+    public Task<UserDto> UpdateLanguage(UpdateLanguageRequest request, CancellationToken ct) =>
+        auth.UpdateLanguageAsync(User.GetRequiredUserId(), request.Language, ct);
 }

@@ -73,6 +73,12 @@ namespace EduCheck.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_activity_logs");
 
+                    b.HasIndex("CreatedAtUtc")
+                        .HasDatabaseName("ix_activity_logs_created_at_utc");
+
+                    b.HasIndex("Action", "CreatedAtUtc")
+                        .HasDatabaseName("ix_activity_logs_action_created_at_utc");
+
                     b.HasIndex("EntityName", "EntityId")
                         .HasDatabaseName("ix_activity_logs_entity_name_entity_id");
 
@@ -89,6 +95,10 @@ namespace EduCheck.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at_utc");
+
                     b.Property<int?>("CompletionTokens")
                         .HasColumnType("integer")
                         .HasColumnName("completion_tokens");
@@ -97,8 +107,12 @@ namespace EduCheck.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
 
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("error_message");
+
                     b.Property<string>("Explanation")
-                        .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("explanation");
 
@@ -124,6 +138,26 @@ namespace EduCheck.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("provider");
 
+                    b.Property<Guid>("RequestedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requested_by_id");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("retry_count");
+
+                    b.Property<DateTime?>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at_utc");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("Ready")
+                        .HasColumnName("status");
+
                     b.Property<Guid>("SubmissionId")
                         .HasColumnType("uuid")
                         .HasColumnName("submission_id");
@@ -139,8 +173,14 @@ namespace EduCheck.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_ai_feedback");
 
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_ai_feedback_status");
+
                     b.HasIndex("SubmissionId")
                         .HasDatabaseName("ix_ai_feedback_submission_id");
+
+                    b.HasIndex("RequestedById", "CreatedAtUtc")
+                        .HasDatabaseName("ix_ai_feedback_requested_by_id_created_at_utc");
 
                     b.ToTable("ai_feedback", (string)null);
                 });
@@ -164,6 +204,14 @@ namespace EduCheck.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("description");
+
+                    b.Property<string>("Difficulty")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("Medium")
+                        .HasColumnName("difficulty");
 
                     b.Property<DateTime>("DueAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -1004,6 +1052,14 @@ namespace EduCheck.Infrastructure.Persistence.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)")
                         .HasColumnName("password_hash");
+
+                    b.Property<string>("PreferredLanguage")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasDefaultValue("uz")
+                        .HasColumnName("preferred_language");
 
                     b.Property<int>("RoleId")
                         .HasColumnType("integer")

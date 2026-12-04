@@ -80,7 +80,10 @@ Birinchi ishga tushishda jadvallar yaratiladi va `admin@educheck.local` administ
 Development muhitida API ishga tushganda EF Core migratsiyalari bazaga avtomatik qo'llanadi
 (jadvallar yaratiladi). Qo'lda qo'llash va yangi migratsiya qo'shish: [docs/database](docs/database/README.md).
 
-Testlar:
+Kodni avtomatik tekshirish uchun Judge0 kerak: [docs/architecture/judge0.md](docs/architecture/judge0.md).
+Usiz ham ilova ishlaydi, faqat urinishlar "Navbatda" holatida qoladi.
+
+Testlar (Judge0 va Docker shart emas):
 
 ```bash
 dotnet test
@@ -94,7 +97,13 @@ npm install
 npm run dev
 ```
 
-<http://localhost:5173> sahifasi backend holatini ko'rsatadi (`/api` so'rovlari Vite proxy orqali backendga boradi).
+<http://localhost:5173> ni oching va `admin@educheck.local` bilan kiring (`/api` so'rovlari Vite proxy orqali backendga boradi).
+
+| Rol | Nima qila oladi |
+|---|---|
+| Administrator | Foydalanuvchilar (yaratish, rol, bloklash), barcha fanlar, guruhlar va topshiriqlar |
+| O'qituvchi | O'z fanlari, guruhlari (kurator sifatida), topshiriqlar va test holatlari |
+| Talaba | Guruhiga berilgan topshiriqlarni ko'radi, Monaco muharririda kod yozib yuboradi, urinishlar tarixini ko'radi |
 
 ## Muammolarni hal qilish
 
@@ -129,6 +138,24 @@ Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portn
 - Production sozlamalari muhit o'zgaruvchilari orqali beriladi (masalan, `ConnectionStrings__Postgres`).
   `appsettings.Production.json` da maxfiy qiymat yo'q, u faqat log darajasi va migratsiya rejimini belgilaydi.
 
+## Serverga joylashtirish
+
+Production stek (Caddy HTTPS, API, PostgreSQL, Redis, Judge0, kunlik zaxira, ixtiyoriy Uptime Kuma):
+
+```bash
+cp .env.production.example .env.production        # domen, parollar, JWT kaliti
+cp infrastructure/judge0/judge0.conf.example infrastructure/judge0/judge0.conf
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+```
+
+Server talablari (cgroup v1), DNS, yangilash, zaxiradan tiklash, loglar va monitoring: [docs/deployment](docs/deployment/README.md).
+
+## Hujjatlar
+
+[Arxitektura](docs/architecture/README.md) · [API](docs/api/README.md) · [Baholash algoritmi](docs/architecture/grading.md) ·
+[Ma'lumotlar bazasi](docs/database/README.md) · [Xavfsizlik](docs/security/README.md) · [Testlar](docs/testing/README.md) ·
+[Foydalanuvchi qo'llanmasi](docs/user-guide/README.md) · [BMI](docs/bmi/README.md)
+
 ## Reja
 
 | Hafta | Ish |
@@ -136,4 +163,11 @@ Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portn
 | 1 | Talablar, texnik muhit, Git va loyiha skeleti ✅ |
 | 2 | Clean Architecture, ER-diagramma, PostgreSQL va EF Core migratsiyalari ✅ ([docs/database](docs/database/README.md)) |
 | 3 | Autentifikatsiya, JWT va rollar ✅ ([docs/api/auth.md](docs/api/auth.md)) |
-| 4–11 | Loyiha rejasi hujjatiga qarang |
+| 4 | Frontend asoslari (router, axios, login, layoutlar) va administrator/o'qituvchi interfeysi ✅ ([docs/architecture/frontend.md](docs/architecture/frontend.md)) |
+| 5 | Fanlar, guruhlar, topshiriqlar va test holatlari ✅ ([docs/api/teaching.md](docs/api/teaching.md)) |
+| 6 | Talaba kabineti, Monaco Editor va kod yuborish ✅ ([docs/api/submissions.md](docs/api/submissions.md)) |
+| 7 | Judge0 integratsiyasi va avtomatik baholash ✅ ([docs/architecture/judge0.md](docs/architecture/judge0.md)) |
+| 8 | AI yordamchi (OpenAI / Gemini / mahalliy model) va fon vazifalari ✅ ([docs/architecture/ai-assistant.md](docs/architecture/ai-assistant.md)) |
+| 9 | Statistika, reyting, PDF/Excel eksport, bildirishnomalar, uz/ru/en tillari ✅ ([docs/api/statistics.md](docs/api/statistics.md)) |
+| 10 | Xavfsizlik, audit jurnali, zaxira nusxalari va testlar (backend + Vitest) ✅ ([docs/security](docs/security/README.md), [docs/testing](docs/testing/README.md)) |
+| 11 | Serverga joylashtirish (Docker, HTTPS, zaxira, monitoring), hujjatlar, foydalanuvchi qo'llanmasi va BMI materiallari ✅ ([docs/deployment](docs/deployment/README.md), [docs/user-guide](docs/user-guide/README.md), [docs/bmi](docs/bmi/README.md)) |
