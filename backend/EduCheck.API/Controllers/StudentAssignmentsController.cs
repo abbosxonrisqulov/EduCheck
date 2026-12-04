@@ -3,6 +3,8 @@ using EduCheck.Application.DTOs.Submissions;
 using EduCheck.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using EduCheck.API.Extensions;
 
 namespace EduCheck.API.Controllers;
 
@@ -28,6 +30,15 @@ public sealed class StudentAssignmentsController(ISubmissionService submissions)
     [HttpGet("{id:guid}/submissions")]
     public Task<IReadOnlyList<SubmissionSummaryDto>> ListSubmissions(Guid id, CancellationToken ct) =>
         submissions.ListMySubmissionsAsync(id, User.GetRequiredUserId(), ct);
+
+    /// <summary>
+    /// Kodni namunaviy (ochiq) testlarda yoki o'z kirishingiz bilan sinash. Urinish sifatida saqlanmaydi.
+    /// Daqiqasiga cheklangan (sandbox'ni ortiqcha yuklamaslik uchun).
+    /// </summary>
+    [HttpPost("{id:guid}/run")]
+    [EnableRateLimiting(AuthExtensions.RunRateLimitPolicy)]
+    public Task<IReadOnlyList<RunResultDto>> Run(Guid id, RunCodeRequest request, CancellationToken ct) =>
+        submissions.RunAsync(id, User.GetRequiredUserId(), request, ct);
 
     /// <summary>Yechim yuborish. Urinish navbatga qo'yiladi va keyin sandbox'da tekshiriladi.</summary>
     [HttpPost("{id:guid}/submissions")]

@@ -259,3 +259,14 @@ export interface SubmissionDetails {
   grade: Grade | null
   results: TestResult[]
 }
+
+export interface RunResult {
+  orderIndex: number | null
+  input: string
+  expectedOutput: string | null
+  status: TestResultStatus | null
+  stdout: string | null
+  stderr: string | null
+  timeMs: number | null
+  memoryKb: number | null
+}

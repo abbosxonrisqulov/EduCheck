@@ -17,6 +17,7 @@ import {
   submissionStatusTone,
 } from '../../types/labels'
 import { formatDateTime } from '../../utils/format'
+import { RunPanel } from './RunPanel'
 
 const MAX_SOURCE = 65536
 
@@ -128,6 +129,7 @@ function Workspace({ details, reload }: { details: StudentAssignmentDetails; rel
           <Alert>{error}</Alert>
           <Alert kind="success">{notice}</Alert>
           {!details.canSubmit && <Alert kind="info">{details.cannotSubmitReason}</Alert>}
+          <RunPanel assignmentId={a.id} code={code} disabled={a.status !== 'Published'} />
           <div className="form-actions">
             <button type="button" className="btn btn--primary" onClick={submit} disabled={busy || !details.canSubmit}>
               {busy ? 'Yuborilmoqda…' : 'Yechimni yuborish'}

@@ -10,7 +10,10 @@ using EduCheck.Application.DTOs.Subjects;
 using EduCheck.Application.DTOs.Submissions;
 using EduCheck.Application.DTOs.Users;
 using EduCheck.Domain.Enums;
+using EduCheck.Application.Grading;
+using EduCheck.Application.Interfaces.Persistence;
 using EduCheck.Tests.Auth;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EduCheck.Tests.Teaching;
 
@@ -23,6 +26,9 @@ public sealed class StudentSubmissionTests(AuthApiFactory factory) : IClassFixtu
     };
 
     private readonly HttpClient _client = factory.CreateClient();
+    private static int _pastSlot;
+    private const string HiddenInput = "4000 2345";
+    private const string HiddenOutput = "6345";
 
     private async Task<string> LoginAsync(string email, string password)
     {
@@ -91,7 +97,7 @@ public sealed class StudentSubmissionTests(AuthApiFactory factory) : IClassFixtu
         await SendAsync<TestCaseDto>(HttpMethod.Post, $"/api/v1/assignments/{assignment.Id}/test-cases", teacher,
             new SaveTestCaseRequest("1 2", "3", false, 1, null), HttpStatusCode.Created);
         await SendAsync<TestCaseDto>(HttpMethod.Post, $"/api/v1/assignments/{assignment.Id}/test-cases", teacher,
-            new SaveTestCaseRequest("SECRET-INPUT", "SECRET-OUTPUT", true, 1, null), HttpStatusCode.Created);
+            new SaveTestCaseRequest(HiddenInput, HiddenOutput, true, 1, null), HttpStatusCode.Created);
         if (publish)
         {
             await SendAsync<AssignmentDto>(HttpMethod.Post, $"/api/v1/assignments/{assignment.Id}/publish", teacher, null, HttpStatusCode.OK);
@@ -103,7 +109,10 @@ public sealed class StudentSubmissionTests(AuthApiFactory factory) : IClassFixtu
     /// <summary>Oldingi yuborishni minimal oraliqdan oldinroq bo'lgandek qiladi (soatni orqaga surib yuboradi).</summary>
     private async Task<SubmissionSummaryDto> SubmitInPastAsync(Setup s, string code = "print(sum(map(int, input().split())))")
     {
-        factory.Clock.Offset = -SubmissionRules.MinInterval - TimeSpan.FromSeconds(5);
+        // Har bir chaqiruv o'tmishdagi navbatdagi "slot"ga tushadi: oldingisidan minimal oraliqdan ko'proq keyin,
+        // lekin hozirgi vaqtdan oldin, shuning uchun keyingi oddiy yuborish ham ruxsat etiladi.
+        var slot = Interlocked.Increment(ref _pastSlot);
+        factory.Clock.Offset = TimeSpan.FromHours(-1) + (SubmissionRules.MinInterval + TimeSpan.FromSeconds(5)) * slot;
         try
         {
             return await SendAsync<SubmissionSummaryDto>(HttpMethod.Post, $"/api/v1/student/assignments/{s.AssignmentId}/submissions",
@@ -128,7 +137,8 @@ public sealed class StudentSubmissionTests(AuthApiFactory factory) : IClassFixtu
         var response = await SendAsync(HttpMethod.Get, $"/api/v1/student/assignments/{s.AssignmentId}", s.Student);
         var raw = await response.Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.DoesNotContain("SECRET", raw); // yashirin test hech qanday ko'rinishda chiqmaydi
+        Assert.DoesNotContain(HiddenInput, raw); // yashirin test hech qanday ko'rinishda chiqmaydi
+        Assert.DoesNotContain(HiddenOutput, raw);
 
         var details = JsonSerializer.Deserialize<StudentAssignmentDetailsDto>(raw, Json)!;
         Assert.Single(details.SampleTests);
@@ -215,5 +225,141 @@ public sealed class StudentSubmissionTests(AuthApiFactory factory) : IClassFixtu
     {
         var (teacher, _) = await CreateUserAsync("Teacher");
         await AssertStatusAsync(HttpStatusCode.Forbidden, HttpMethod.Get, "/api/v1/student/assignments", teacher);
+    }
+
+    // ---------- 7-hafta: avtomatik baholash ----------
+
+    /// <summary>Fon ishlovchisi o'rniga navbatdagi barcha vazifalarni shu yerda tekshiradi.</summary>
+    private async Task ProcessQueueAsync()
+    {
+        while (true)
+        {
+            using var scope = factory.Services.CreateScope();
+            var jobs = scope.ServiceProvider.GetRequiredService<IExecutionJobRepository>();
+            var id = await jobs.ClaimNextAsync(DateTime.UtcNow);
+            if (id is null)
+            {
+                return;
+            }
+
+            await scope.ServiceProvider.GetRequiredService<IGradingService>().ProcessAsync(id.Value);
+        }
+    }
+
+    private Task<SubmissionDetailsDto> GetSubmissionAsync(string token, Guid id) =>
+        SendAsync<SubmissionDetailsDto>(HttpMethod.Get, $"/api/v1/submissions/{id}", token, null, HttpStatusCode.OK);
+
+    [Fact]
+    public async Task CorrectSolution_GetsFullScore_AndHiddenDataStaysHidden()
+    {
+        var s = await SetupAsync();
+        var submission = await SubmitInPastAsync(s, "sum");
+        await ProcessQueueAsync();
+
+        var details = await GetSubmissionAsync(s.Student, submission.Id);
+        Assert.Equal(SubmissionStatus.Completed, details.Status);
+        Assert.Equal(100m, details.Grade!.FinalScore);
+        Assert.Equal(2, details.Grade.PassedTests);
+        Assert.All(details.Results, r => Assert.Equal(TestResultStatus.Passed, r.Status));
+
+        var hidden = Assert.Single(details.Results, r => r.IsHidden);
+        Assert.Null(hidden.Input);
+        Assert.Null(hidden.ExpectedOutput);
+        Assert.Null(hidden.ActualOutput);
+
+        // O'qituvchi yashirin test ma'lumotlarini ko'radi.
+        var asTeacher = await GetSubmissionAsync(s.Teacher, submission.Id);
+        Assert.Equal(HiddenInput, asTeacher.Results.Single(r => r.IsHidden).Input);
+
+        var list = await SendAsync<List<StudentAssignmentDto>>(HttpMethod.Get, "/api/v1/student/assignments", s.Student, null, HttpStatusCode.OK);
+        Assert.Equal(100m, list.Single().BestScore);
+    }
+
+    [Fact]
+    public async Task PartialAndCompileErrors_AreScoredDeterministically()
+    {
+        var s = await SetupAsync();
+        // "wrong" hamma testga 0 chiqaradi: "1 2" → 3 kutiladi, yashirin test ham o'tmaydi.
+        var wrong = await SubmitInPastAsync(s, "wrong");
+        await ProcessQueueAsync();
+        var details = await GetSubmissionAsync(s.Student, wrong.Id);
+        Assert.Equal(0m, details.Grade!.AutoScore);
+        Assert.All(details.Results, r => Assert.Equal(TestResultStatus.WrongAnswer, r.Status));
+
+        var before = factory.Executor.Calls;
+        var compile = await SubmitInPastAsync(s, "compile-error");
+        await ProcessQueueAsync();
+        details = await GetSubmissionAsync(s.Student, compile.Id);
+        Assert.All(details.Results, r => Assert.Equal(TestResultStatus.CompilationError, r.Status));
+        Assert.Equal(1, factory.Executor.Calls - before); // kompilyatsiya xatosidan keyin sandbox qayta chaqirilmaydi
+        Assert.Contains("SyntaxError", details.Results.First(r => !r.IsHidden).ErrorOutput);
+    }
+
+    [Fact]
+    public async Task SandboxDown_RetriesThenFails_AndTeacherCanRegrade()
+    {
+        var s = await SetupAsync();
+        var submission = await SubmitInPastAsync(s, "down");
+
+        for (var i = 0; i < GradingService.MaxRetries; i++)
+        {
+            using var scope = factory.Services.CreateScope();
+            var id = await scope.ServiceProvider.GetRequiredService<IExecutionJobRepository>().ClaimNextAsync(DateTime.UtcNow);
+            Assert.NotNull(id);
+            await scope.ServiceProvider.GetRequiredService<IGradingService>().ProcessAsync(id.Value);
+        }
+
+        var details = await GetSubmissionAsync(s.Student, submission.Id);
+        Assert.Equal(SubmissionStatus.Failed, details.Status);
+        Assert.Contains("ishlamayapti", details.ErrorMessage);
+        Assert.Null(details.Grade);
+
+        var regraded = await SendAsync<SubmissionDetailsDto>(HttpMethod.Post, $"/api/v1/submissions/{submission.Id}/regrade", s.Teacher, null, HttpStatusCode.OK);
+        Assert.Equal(SubmissionStatus.Pending, regraded.Status);
+        await AssertStatusAsync(HttpStatusCode.Forbidden, HttpMethod.Post, $"/api/v1/submissions/{submission.Id}/regrade", s.Student);
+    }
+
+    [Fact]
+    public async Task Teacher_OverridesGrade_WithComment()
+    {
+        var s = await SetupAsync();
+        var submission = await SubmitInPastAsync(s, "wrong");
+        await ProcessQueueAsync();
+
+        await AssertStatusAsync(HttpStatusCode.BadRequest, HttpMethod.Put, $"/api/v1/submissions/{submission.Id}/grade", s.Teacher,
+            new OverrideGradeRequest(150, null));
+        var updated = await SendAsync<SubmissionDetailsDto>(HttpMethod.Put, $"/api/v1/submissions/{submission.Id}/grade", s.Teacher,
+            new OverrideGradeRequest(40, "Algoritm to'g'ri, chiqish formati xato"), HttpStatusCode.OK);
+        Assert.Equal(0m, updated.Grade!.AutoScore);
+        Assert.Equal(40m, updated.Grade.FinalScore);
+
+        var asStudent = await GetSubmissionAsync(s.Student, submission.Id);
+        Assert.Equal("Algoritm to'g'ri, chiqish formati xato", asStudent.Grade!.TeacherComment);
+        await AssertStatusAsync(HttpStatusCode.Forbidden, HttpMethod.Put, $"/api/v1/submissions/{submission.Id}/grade", s.Student,
+            new OverrideGradeRequest(100, null));
+    }
+
+    [Fact]
+    public async Task Run_UsesOnlySampleTests_AndIsNotStored()
+    {
+        var s = await SetupAsync();
+
+        var results = await SendAsync<List<RunResultDto>>(HttpMethod.Post, $"/api/v1/student/assignments/{s.AssignmentId}/run", s.Student,
+            new RunCodeRequest("sum", null), HttpStatusCode.OK);
+        var only = Assert.Single(results); // yashirin test ishlatilmaydi
+        Assert.Equal(TestResultStatus.Passed, only.Status);
+        Assert.Equal("1 2", only.Input);
+
+        var custom = await SendAsync<List<RunResultDto>>(HttpMethod.Post, $"/api/v1/student/assignments/{s.AssignmentId}/run", s.Student,
+            new RunCodeRequest("sum", "10 20 30"), HttpStatusCode.OK);
+        Assert.Equal("60\n", Assert.Single(custom).Stdout);
+        Assert.Null(custom[0].Status);
+
+        var mine = await SendAsync<List<SubmissionSummaryDto>>(HttpMethod.Get, $"/api/v1/student/assignments/{s.AssignmentId}/submissions",
+            s.Student, null, HttpStatusCode.OK);
+        Assert.Empty(mine);
+
+        await AssertStatusAsync(HttpStatusCode.ServiceUnavailable, HttpMethod.Post, $"/api/v1/student/assignments/{s.AssignmentId}/run", s.Student,
+            new RunCodeRequest("down", null));
     }
 }

@@ -13,6 +13,7 @@ namespace EduCheck.API.Extensions;
 public static class AuthExtensions
 {
     public const string AuthRateLimitPolicy = "auth";
+    public const string RunRateLimitPolicy = "run";
 
     public static IServiceCollection AddApiAuth(this IServiceCollection services, IConfiguration configuration)
     {
@@ -57,6 +58,17 @@ public static class AuthExtensions
                 _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = permitLimit,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }));
+
+            // "Sinab ko'rish": foydalanuvchi bo'yicha daqiqasiga N ta (sandbox resursini himoya qilish).
+            var runPermit = configuration.GetValue("RateLimiting:RunPermitPerMinute", 10);
+            options.AddPolicy(RunRateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.User.FindFirst(AuthClaimTypes.UserId)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = runPermit,
                     Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0
                 }));

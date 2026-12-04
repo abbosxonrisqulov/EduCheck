@@ -98,8 +98,8 @@ function AssignmentEditor({ initial }: { initial: Assignment | null }) {
       dueAt: [required],
       maxScore: [numberRange(1, 1000)],
       maxAttempts: [numberRange(0, 100)],
-      timeLimitMs: [numberRange(100, 20000)],
-      memoryLimitMb: [numberRange(1, 1024)],
+      timeLimitMs: [numberRange(100, 10000)],
+      memoryLimitMb: [numberRange(16, 512)],
     })
     if (!v.dueAt && new Date(form.dueAt) <= new Date() && form.dueAt !== (initial && toLocalInput(initial.dueAtUtc))) {
       v.dueAt = 'Muddat kelajakda bo‘lishi kerak'

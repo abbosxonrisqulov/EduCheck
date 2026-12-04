@@ -8,6 +8,7 @@ import { usePolling } from '../hooks/usePolling'
 import { submissionsService } from '../services/studentService'
 import { languageLabels, monacoLanguage, submissionStatusLabels, submissionStatusTone, testResultLabels } from '../types/labels'
 import { formatDateTime } from '../utils/format'
+import { TeacherGradePanel } from './TeacherGradePanel'
 
 /** Bitta urinish: talaba o'zinikini, o'qituvchi o'z fanidagilarni ko'radi. */
 export function SubmissionDetailsPage() {
@@ -56,7 +57,9 @@ export function SubmissionDetailsPage() {
             <span className="stat__value">
               {s.grade.finalScore} <span className="muted small">/ {s.grade.maxScore}</span>
             </span>
-            <span className="stat__label">Ball</span>
+            <span className="stat__label">
+              Ball{s.grade.overrideScore != null && ` (o‘qituvchi o‘zgartirgan, avtomatik: ${s.grade.autoScore})`}
+            </span>
           </div>
           <div className="stat">
             <span className="stat__value">
@@ -66,7 +69,8 @@ export function SubmissionDetailsPage() {
           </div>
         </div>
       )}
-      {s.grade?.teacherComment && <Alert kind="info">O‘qituvchi izohi: {s.grade.teacherComment}</Alert>}
+      {s.grade?.teacherComment && user?.role === 'Student' && <Alert kind="info">O‘qituvchi izohi: {s.grade.teacherComment}</Alert>}
+      {user?.role !== 'Student' && <TeacherGradePanel key={s.grade?.gradedAtUtc ?? s.status} submission={s} onChanged={submission.setData} />}
 
       {s.results.length > 0 && (
         <section className="card">
@@ -80,7 +84,7 @@ export function SubmissionDetailsPage() {
                   <th>Vaqt</th>
                   <th>Kirish</th>
                   <th>Kutilgan</th>
-                  <th>Sizning chiqishingiz</th>
+                  <th>Dastur chiqishi</th>
                 </tr>
               </thead>
               <tbody>

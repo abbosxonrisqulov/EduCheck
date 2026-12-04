@@ -1,6 +1,8 @@
 using EduCheck.Application.Common;
 using EduCheck.Application.Common.Exceptions;
 using EduCheck.Application.DTOs.Submissions;
+using EduCheck.Application.Grading;
+using EduCheck.Application.Interfaces.Execution;
 using EduCheck.Application.Interfaces.Persistence;
 using EduCheck.Domain.Entities;
 using EduCheck.Domain.Enums;
@@ -15,6 +17,9 @@ public interface ISubmissionService
     Task<IReadOnlyList<SubmissionSummaryDto>> ListMySubmissionsAsync(Guid assignmentId, Guid studentId, CancellationToken ct = default);
     Task<IReadOnlyList<TeacherSubmissionDto>> ListForAssignmentAsync(Guid assignmentId, Actor actor, CancellationToken ct = default);
     Task<SubmissionDetailsDto> GetAsync(Guid submissionId, Actor actor, CancellationToken ct = default);
+    Task<IReadOnlyList<RunResultDto>> RunAsync(Guid assignmentId, Guid studentId, RunCodeRequest request, CancellationToken ct = default);
+    Task<SubmissionDetailsDto> OverrideGradeAsync(Guid submissionId, OverrideGradeRequest request, Actor actor, CancellationToken ct = default);
+    Task<SubmissionDetailsDto> RegradeAsync(Guid submissionId, Actor actor, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -24,6 +29,7 @@ public interface ISubmissionService
 public sealed class SubmissionService(
     ISubmissionRepository submissions,
     IAssignmentRepository assignments,
+    ICodeExecutor executor,
     IActivityLogRepository activityLogs,
     IUnitOfWork unitOfWork,
     TimeProvider time) : ISubmissionService
@@ -142,6 +148,99 @@ public sealed class SubmissionService(
             submission.Student is { } s ? $"{s.LastName} {s.FirstName}" : string.Empty,
             submission.AttemptNumber, submission.Language, submission.Status, submission.SubmittedAtUtc, submission.IsLate,
             submission.SourceCode, job?.ErrorMessage, grade, results);
+    }
+
+    public async Task<IReadOnlyList<RunResultDto>> RunAsync(Guid assignmentId, Guid studentId, RunCodeRequest request, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(request.SourceCode))
+        {
+            throw new ValidationFailedException("Kod bo'sh.");
+        }
+
+        var dto = await GetVisibleAsync(assignmentId, studentId, ct);
+        var assignment = (await assignments.GetByIdAsync(assignmentId, ct))!;
+
+        // Faqat ochiq testlar yoki talabaning o'z kirishi: yashirin testlar bu yerda hech qachon ishlatilmaydi.
+        var inputs = request.CustomInput is { } custom
+            ? [(OrderIndex: (int?)null, Input: custom, Expected: (string?)null)]
+            : (await assignments.ListTestCasesAsync(assignmentId, ct))
+                .Where(t => !t.IsHidden)
+                .Select(t => (OrderIndex: (int?)t.OrderIndex, t.Input, Expected: (string?)t.ExpectedOutput))
+                .ToList();
+
+        var results = new List<RunResultDto>();
+        foreach (var (orderIndex, input, expected) in inputs)
+        {
+            ExecutionOutcome outcome;
+            try
+            {
+                outcome = await executor.ExecuteAsync(
+                    new ExecutionRequest(dto.Language, request.SourceCode, input, assignment.TimeLimitMs, assignment.MemoryLimitKb), ct);
+            }
+            catch (CodeExecutorUnavailableException ex)
+            {
+                throw new ServiceUnavailableException("Kod tekshirish tizimi hozir ishlamayapti: " + ex.Message);
+            }
+
+            TestResultStatus? status = expected is null && outcome.Kind == ExecutionOutcomeKind.Finished
+                ? null
+                : GradingService.MapStatus(outcome, expected ?? string.Empty);
+            results.Add(new RunResultDto(orderIndex, input, expected, status, outcome.Stdout,
+                outcome.CompileOutput ?? outcome.Stderr, outcome.TimeMs, outcome.MemoryKb));
+
+            if (outcome.Kind == ExecutionOutcomeKind.CompilationError)
+            {
+                break; // qolgan testlarda ham xuddi shu xato
+            }
+        }
+
+        return results;
+    }
+
+    public async Task<SubmissionDetailsDto> OverrideGradeAsync(Guid submissionId, OverrideGradeRequest request, Actor actor, CancellationToken ct = default)
+    {
+        var submission = await submissions.GetWithDetailsAsync(submissionId, ct) ?? throw new NotFoundException("Urinish topilmadi.");
+        EnsureTeacherAccess(submission.Assignment!, actor);
+        var grade = submission.Grade ?? throw new ConflictException("Urinish hali tekshirilmagan. Avtomatik baho chiqqandan keyin o'zgartiring.");
+
+        if (request.OverrideScore is { } score && score > grade.MaxScore)
+        {
+            throw new ValidationFailedException($"Ball {grade.MaxScore} dan oshmasligi kerak.");
+        }
+
+        grade.OverrideScore = request.OverrideScore;
+        grade.TeacherComment = string.IsNullOrWhiteSpace(request.Comment) ? null : request.Comment.Trim();
+        grade.GradedById = actor.Id;
+        var overrideText = request.OverrideScore?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null";
+        activityLogs.Add(new ActivityLog
+        {
+            Action = "grade.overridden",
+            UserId = actor.Id,
+            EntityName = nameof(Submission),
+            EntityId = submission.Id,
+            Details = $$"""{"autoScore":{{grade.AutoScore}},"overrideScore":{{overrideText}}}"""
+        });
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return await GetAsync(submissionId, actor, ct);
+    }
+
+    public async Task<SubmissionDetailsDto> RegradeAsync(Guid submissionId, Actor actor, CancellationToken ct = default)
+    {
+        var submission = await submissions.GetWithDetailsAsync(submissionId, ct) ?? throw new NotFoundException("Urinish topilmadi.");
+        EnsureTeacherAccess(submission.Assignment!, actor);
+        if (submission.Status is SubmissionStatus.Pending or SubmissionStatus.Running)
+        {
+            throw new ConflictException("Urinish allaqachon tekshirilmoqda.");
+        }
+
+        // Har bir qayta tekshiruv yangi vazifa: eski natijalar tarixda qoladi.
+        submission.Status = SubmissionStatus.Pending;
+        submissions.AddJob(new ExecutionJob { SubmissionId = submission.Id });
+        activityLogs.Add(new ActivityLog { Action = "submission.regrade_requested", UserId = actor.Id, EntityName = nameof(Submission), EntityId = submission.Id });
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return await GetAsync(submissionId, actor, ct);
     }
 
     private async Task<StudentAssignmentDto> GetVisibleAsync(Guid assignmentId, Guid studentId, CancellationToken ct) =>

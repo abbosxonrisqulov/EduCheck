@@ -96,6 +96,23 @@ public interface ISubmissionRepository
     void AddJob(ExecutionJob job);
 }
 
+public interface IExecutionJobRepository
+{
+    /// <summary>Navbatdagi eng eski vazifani atomik ravishda "Running" holatiga o'tkazadi (bir nechta ishlovchi xavfsiz).</summary>
+    Task<Guid?> ClaimNextAsync(DateTime nowUtc, CancellationToken ct = default);
+    /// <summary>Vazifa: urinish, topshiriq va uning testlari, mavjud baho bilan.</summary>
+    Task<ExecutionJob?> GetForProcessingAsync(Guid jobId, CancellationToken ct = default);
+    /// <summary>Ishlovchi to'xtab qolgan (masalan, server qayta ishga tushgan) vazifalarni navbatga qaytaradi.</summary>
+    Task<int> RequeueStaleAsync(DateTime startedBeforeUtc, CancellationToken ct = default);
+    void AddResult(ExecutionResult result);
+    void AddGrade(Grade grade);
+}
+
+public interface INotificationRepository
+{
+    void Add(Notification notification);
+}
+
 /// <summary>Topshiriqlar filtri. <see cref="TeacherId"/> berilsa, faqat shu o'qituvchi fanlaridagi topshiriqlar.</summary>
 public sealed record AssignmentFilter(Guid? TeacherId = null, Guid? SubjectId = null, AssignmentStatus? Status = null);
 

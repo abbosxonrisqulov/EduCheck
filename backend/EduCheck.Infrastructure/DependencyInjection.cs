@@ -1,5 +1,8 @@
 using EduCheck.Application.Interfaces.Auth;
 using EduCheck.Application.Interfaces.Persistence;
+using EduCheck.Application.Interfaces.Execution;
+using EduCheck.Infrastructure.BackgroundJobs;
+using EduCheck.Infrastructure.ExternalServices.Judge0;
 using EduCheck.Infrastructure.HealthChecks;
 using EduCheck.Infrastructure.Identity;
 using EduCheck.Infrastructure.Persistence;
@@ -46,6 +49,31 @@ public static class DependencyInjection
         services.AddScoped<IGroupRepository, GroupRepository>();
         services.AddScoped<IAssignmentRepository, AssignmentRepository>();
         services.AddScoped<ISubmissionRepository, SubmissionRepository>();
+        services.AddScoped<IExecutionJobRepository, ExecutionJobRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+
+        // Kod bajarish: Judge0 (sozlangan bo'lsa) va fon ishlovchisi.
+        services.Configure<ExecutionWorkerOptions>(configuration.GetSection(ExecutionWorkerOptions.SectionName));
+        var judge0Section = configuration.GetSection(Judge0Options.SectionName);
+        services.Configure<Judge0Options>(judge0Section);
+        if (judge0Section.Get<Judge0Options>() is { IsConfigured: true } judge0)
+        {
+            services.AddHttpClient<ICodeExecutor, Judge0CodeExecutor>(client =>
+            {
+                client.BaseAddress = new Uri(judge0.BaseUrl.TrimEnd('/') + "/");
+                client.Timeout = TimeSpan.FromSeconds(judge0.RequestTimeoutSeconds);
+                if (!string.IsNullOrWhiteSpace(judge0.AuthToken))
+                {
+                    client.DefaultRequestHeaders.Add("X-Auth-Token", judge0.AuthToken);
+                }
+            });
+        }
+        else
+        {
+            services.AddSingleton<ICodeExecutor, DisabledCodeExecutor>();
+        }
+
+        services.AddHostedService<ExecutionWorker>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddOptions<JwtOptions>()

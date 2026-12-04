@@ -80,7 +80,10 @@ Birinchi ishga tushishda jadvallar yaratiladi va `admin@educheck.local` administ
 Development muhitida API ishga tushganda EF Core migratsiyalari bazaga avtomatik qo'llanadi
 (jadvallar yaratiladi). Qo'lda qo'llash va yangi migratsiya qo'shish: [docs/database](docs/database/README.md).
 
-Testlar:
+Kodni avtomatik tekshirish uchun Judge0 kerak: [docs/architecture/judge0.md](docs/architecture/judge0.md).
+Usiz ham ilova ishlaydi, faqat urinishlar "Navbatda" holatida qoladi.
+
+Testlar (Judge0 va Docker shart emas):
 
 ```bash
 dotnet test
@@ -145,4 +148,5 @@ Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portn
 | 4 | Frontend asoslari (router, axios, login, layoutlar) va administrator/o'qituvchi interfeysi ✅ ([docs/architecture/frontend.md](docs/architecture/frontend.md)) |
 | 5 | Fanlar, guruhlar, topshiriqlar va test holatlari ✅ ([docs/api/teaching.md](docs/api/teaching.md)) |
 | 6 | Talaba kabineti, Monaco Editor va kod yuborish ✅ ([docs/api/submissions.md](docs/api/submissions.md)) |
-| 7–11 | Loyiha rejasi hujjatiga qarang |
+| 7 | Judge0 integratsiyasi va avtomatik baholash ✅ ([docs/architecture/judge0.md](docs/architecture/judge0.md)) |
+| 8–11 | Loyiha rejasi hujjatiga qarang |

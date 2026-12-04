@@ -1,3 +1,4 @@
+using EduCheck.Application.Grading;
 using EduCheck.Application.Interfaces;
 using EduCheck.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,8 @@ public static class DependencyInjection
         services.AddScoped<IGroupService, GroupService>();
         services.AddScoped<IAssignmentService, AssignmentService>();
         services.AddScoped<ISubmissionService, SubmissionService>();
+        services.AddScoped<IGradingService, GradingService>();
+        services.AddScoped<IGradingNotifier, NotificationGradingNotifier>();
         services.AddSingleton(TimeProvider.System);
         return services;
     }

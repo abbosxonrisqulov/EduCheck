@@ -1,0 +1,34 @@
+# Judge0 sozlamalari. Nusxa oling: judge0.conf (repozitoriyga qo'shilmaydi) va parollarni o'zgartiring.
+# To'liq ro'yxat: https://github.com/judge0/judge0/blob/v1.13.1/judge0.conf
+
+# --- Xavfsizlik ---
+# API kaliti: EduCheck uni X-Auth-Token sarlavhasida yuboradi (Judge0:AuthToken sozlamasi).
+AUTHN_HEADER=X-Auth-Token
+AUTHN_TOKEN=CHANGE_ME_LONG_RANDOM_TOKEN
+# Talaba kodi tarmoqqa chiqa olmaydi.
+ENABLE_NETWORK=false
+ALLOW_ENABLE_NETWORK=false
+
+# --- Limitlar (EduCheck: vaqt 0.1-10 s, xotira 16-512 MB) ---
+CPU_TIME_LIMIT=2
+MAX_CPU_TIME_LIMIT=15
+WALL_TIME_LIMIT=5
+MAX_WALL_TIME_LIMIT=20
+MEMORY_LIMIT=128000
+MAX_MEMORY_LIMIT=512000
+MAX_PROCESSES_AND_OR_THREADS=60
+MAX_FILE_SIZE=1024
+ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT=false
+ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT=false
+# EduCheck kutilgan natijani o'zi solishtiradi.
+ENABLE_WAIT_RESULT=true
+
+# --- Ichki servislar (faqat konteynerlar orasida) ---
+REDIS_HOST=judge0-redis
+REDIS_PORT=6379
+REDIS_PASSWORD=CHANGE_ME_REDIS_PASSWORD
+POSTGRES_HOST=judge0-db
+POSTGRES_PORT=5432
+POSTGRES_DB=judge0
+POSTGRES_USER=judge0
+POSTGRES_PASSWORD=CHANGE_ME_POSTGRES_PASSWORD

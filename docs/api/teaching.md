@@ -68,8 +68,8 @@ Topshiriq maydonlari:
   "dueAtUtc": "2027-01-10T18:00:00Z",
   "maxScore": 100,               // 1..1000
   "maxAttempts": 0,              // 0 = cheksiz, 0..100
-  "timeLimitMs": 2000,           // 100..20000
-  "memoryLimitKb": 131072,       // 1 MB..1 GB
+  "timeLimitMs": 2000,           // 100..10000 (Judge0 CPU limiti)
+  "memoryLimitKb": 131072,       // 16 MB..512 MB (Judge0 maksimumi)
   "groupIds": ["…"]
 }
 ```

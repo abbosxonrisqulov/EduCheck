@@ -1,4 +1,5 @@
 import type {
+  RunResult,
   StudentAssignment,
   StudentAssignmentDetails,
   SubmissionDetails,
@@ -14,10 +15,15 @@ export const studentService = {
     api.get<SubmissionSummary[]>(`/student/assignments/${id}/submissions`).then((r) => r.data),
   submit: (id: string, sourceCode: string) =>
     api.post<SubmissionSummary>(`/student/assignments/${id}/submissions`, { sourceCode }).then((r) => r.data),
+  run: (id: string, sourceCode: string, customInput: string | null) =>
+    api.post<RunResult[]>(`/student/assignments/${id}/run`, { sourceCode, customInput }).then((r) => r.data),
 }
 
 export const submissionsService = {
   get: (id: string) => api.get<SubmissionDetails>(`/submissions/${id}`).then((r) => r.data),
+  overrideGrade: (id: string, overrideScore: number | null, comment: string | null) =>
+    api.put<SubmissionDetails>(`/submissions/${id}/grade`, { overrideScore, comment }).then((r) => r.data),
+  regrade: (id: string) => api.post<SubmissionDetails>(`/submissions/${id}/regrade`).then((r) => r.data),
   listForAssignment: (assignmentId: string) =>
     api.get<TeacherSubmission[]>(`/assignments/${assignmentId}/submissions`).then((r) => r.data),
 }

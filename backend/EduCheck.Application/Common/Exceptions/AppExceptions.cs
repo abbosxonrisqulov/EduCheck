@@ -17,3 +17,6 @@ public sealed class ConcurrencyConflictException(string message, Exception? inne
 
 /// <summary>So'rov biznes qoidasiga zid, masalan muddat o'tmishda yoki test holati yo'q (HTTP 400).</summary>
 public sealed class ValidationFailedException(string message) : Exception(message);
+
+/// <summary>Tashqi servis (masalan, Judge0) vaqtincha ishlamayapti (HTTP 503).</summary>
+public sealed class ServiceUnavailableException(string message) : Exception(message);

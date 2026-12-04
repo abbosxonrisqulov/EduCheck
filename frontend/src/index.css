@@ -198,3 +198,9 @@ textarea { resize: vertical; }
 .deadline-list { list-style: none; padding: 0; margin: 0 0 1rem; }
 .deadline-list li { display: flex; flex-direction: column; padding: .5rem 0; border-bottom: 1px solid var(--border); }
 @media (max-width: 1100px) { .workspace { grid-template-columns: 1fr; } }
+.run-panel { border-top: 1px solid var(--border); padding-top: .75rem; margin-top: .5rem; }
+.run-panel textarea { margin-bottom: .75rem; }
+.run-result { border: 1px solid var(--border); border-radius: 8px; padding: .6rem .75rem; margin-bottom: .6rem; }
+.run-result__head { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; }
+.grade-form { display: grid; grid-template-columns: 160px 1fr auto; gap: .75rem; align-items: end; }
+@media (max-width: 700px) { .grade-form { grid-template-columns: 1fr; } }

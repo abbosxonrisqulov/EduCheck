@@ -1,3 +1,4 @@
+using EduCheck.Application.Interfaces.Execution;
 using EduCheck.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -19,6 +20,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
     /// <summary>Testlarda vaqtni oldinga surish uchun (masalan, yuborishlar orasidagi minimal oraliq).</summary>
     public MutableTimeProvider Clock { get; } = new();
 
+    /// <summary>Judge0 o'rniga soxta bajaruvchi (Docker'siz testlar uchun).</summary>
+    public FakeCodeExecutor Executor { get; } = new();
+
     private readonly string _databaseName = $"educheck-tests-{Guid.NewGuid()}";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -30,12 +34,16 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Seed:AdminEmail", AdminEmail);
         builder.UseSetting("Seed:AdminPassword", AdminPassword);
         builder.UseSetting("RateLimiting:AuthPermitPerMinute", "1000");
+        builder.UseSetting("RateLimiting:RunPermitPerMinute", "1000");
+        builder.UseSetting("Execution:WorkerEnabled", "false");
 
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<ApplicationDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<ApplicationDbContext>>();
             services.AddDbContext<ApplicationDbContext>(o => o.UseInMemoryDatabase(_databaseName));
+            services.RemoveAll<ICodeExecutor>();
+            services.AddSingleton<ICodeExecutor>(Executor);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
         });

@@ -21,7 +21,7 @@ Aks holda **404** (topshiriq borligi ham oshkor qilinmaydi). Talaba bir nechta g
 - kod bo'sh emas va 64 KB dan oshmaydi.
 
 Har bir yuborish alohida urinish (`attempt_number`) sifatida saqlanadi va `execution_jobs` navbatiga `Queued` holatida
-qo'yiladi. Kod API jarayonida bajarilmaydi: uni 7-haftada qo'shiladigan sandbox ishlovchisi (Judge0) oladi.
+qo'yiladi. Kod API jarayonida bajarilmaydi: uni fon ishlovchisi Judge0 orqali tekshiradi ([judge0.md](../architecture/judge0.md)).
 Bir vaqtda kelgan ikki so'rov bir xil urinish raqamini olsa, unikal indeks ikkinchisini **409** bilan rad etadi.
 
 Birinchi urinishdan keyin topshiriq testlari qulflanadi (o'qituvchi o'zgartira olmaydi).

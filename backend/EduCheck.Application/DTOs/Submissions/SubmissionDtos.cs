@@ -110,3 +110,26 @@ public sealed record SubmissionDetailsDto(
     string? ErrorMessage,
     GradeDto? Grade,
     IReadOnlyList<TestResultDto> Results);
+
+/// <summary>
+/// Namunaviy testlarda sinab ko'rish (urinish sifatida saqlanmaydi, bahoga ta'sir qilmaydi).
+/// <see cref="CustomInput"/> berilsa, faqat shu kirish bilan bajariladi.
+/// </summary>
+public sealed record RunCodeRequest(
+    [Required, MaxLength(SubmissionRules.MaxSourceLength)] string SourceCode,
+    [MaxLength(65536)] string? CustomInput);
+
+public sealed record RunResultDto(
+    int? OrderIndex,
+    string Input,
+    string? ExpectedOutput,
+    TestResultStatus? Status,
+    string? Stdout,
+    string? Stderr,
+    int? TimeMs,
+    int? MemoryKb);
+
+/// <summary>O'qituvchining qo'lda bahosi. <see cref="OverrideScore"/> null bo'lsa, avtomatik ball qaytadi.</summary>
+public sealed record OverrideGradeRequest(
+    [Range(0, 1000)] decimal? OverrideScore,
+    [MaxLength(2000)] string? Comment);

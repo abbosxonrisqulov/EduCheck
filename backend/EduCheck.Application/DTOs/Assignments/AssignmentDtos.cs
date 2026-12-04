@@ -35,8 +35,8 @@ public sealed record SaveAssignmentRequest(
     [Required] DateTime DueAtUtc,
     [Range(1, 1000)] decimal MaxScore,
     [Range(0, 100)] int MaxAttempts,
-    [Range(100, 20000)] int TimeLimitMs,
-    [Range(1024, 1024 * 1024)] int MemoryLimitKb,
+    [Range(100, 10000)] int TimeLimitMs,
+    [Range(16 * 1024, 512 * 1024)] int MemoryLimitKb,
     [MaxLength(50)] IReadOnlyList<Guid>? GroupIds);
 
 /// <summary>O'qituvchi uchun to'liq test holati (yashirin testlar ham). Talabaga bu DTO qaytarilmaydi.</summary>
