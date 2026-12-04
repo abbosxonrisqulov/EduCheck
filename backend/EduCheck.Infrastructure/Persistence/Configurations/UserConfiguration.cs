@@ -17,6 +17,7 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.PasswordHash).HasMaxLength(512).IsRequired();
         builder.Property(u => u.FirstName).HasMaxLength(100).IsRequired();
         builder.Property(u => u.LastName).HasMaxLength(100).IsRequired();
+        builder.Property(u => u.PreferredLanguage).HasMaxLength(5).IsRequired().HasDefaultValue("uz");
 
         builder.HasOne(u => u.Role)
             .WithMany(r => r.Users)

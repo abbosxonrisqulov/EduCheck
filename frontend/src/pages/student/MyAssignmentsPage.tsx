@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Alert, Badge, EmptyState, PageHeader, Spinner } from '../../components/ui'
 import { useAsync } from '../../hooks/useAsync'
@@ -11,25 +12,26 @@ import { isActive } from '../../utils/studentAssignments'
 type Filter = 'active' | 'all'
 
 export function MyAssignmentsPage() {
+  const { t } = useTranslation()
   const assignments = useAsync(() => studentService.listAssignments(), [])
   const [filter, setFilter] = useState<Filter>('active')
   const visible = assignments.data?.filter((a) => filter === 'all' || isActive(a)) ?? []
 
   return (
     <>
-      <PageHeader title="Topshiriqlarim" subtitle="Guruhingizga berilgan topshiriqlar" />
+      <PageHeader title={t('myAssignments.title')} subtitle={t('myAssignments.subtitle')} />
       <div className="toolbar">
-        <select value={filter} onChange={(e) => setFilter(e.target.value as Filter)} aria-label="Filtr">
-          <option value="active">Faol (muddati o‘tmagan)</option>
-          <option value="all">Hammasi</option>
+        <select value={filter} onChange={(e) => setFilter(e.target.value as Filter)} aria-label={t('myAssignments.filter')}>
+          <option value="active">{t('myAssignments.active')}</option>
+          <option value="all">{t('myAssignments.all')}</option>
         </select>
       </div>
       <Alert>{assignments.error}</Alert>
       {assignments.loading ? (
         <Spinner />
       ) : visible.length === 0 ? (
-        <EmptyState title={filter === 'active' ? 'Faol topshiriq yo‘q' : 'Sizga hali topshiriq berilmagan'}>
-          <p className="muted">O‘qituvchingiz sizni guruhga qo‘shib, topshiriqni e’lon qilgach shu yerda ko‘rinadi.</p>
+        <EmptyState title={t(filter === 'active' ? 'myAssignments.emptyActive' : 'myAssignments.emptyAll')}>
+          <p className="muted">{t('myAssignments.emptyHint')}</p>
         </EmptyState>
       ) : (
         <div className="cards">
@@ -43,6 +45,7 @@ export function MyAssignmentsPage() {
 }
 
 function AssignmentCard({ a }: { a: StudentAssignment }) {
+  const { t } = useTranslation()
   const active = isActive(a)
   return (
     <article className="card subject-card">
@@ -53,23 +56,23 @@ function AssignmentCard({ a }: { a: StudentAssignment }) {
         </h2>
       </div>
       <p className="small">
-        {languageLabels[a.language]} · {difficultyLabels[a.difficulty]} · {a.maxScore} ball
+        {languageLabels[a.language]} · {difficultyLabels[a.difficulty]} · {a.maxScore} {t('common.points')}
       </p>
       <dl className="meta">
-        <dt>Muddat</dt>
+        <dt>{t('myAssignments.due')}</dt>
         <dd>
-          {formatDateTime(a.dueAtUtc)} {!active && <Badge tone="amber">{a.status === 'Closed' ? 'Yopilgan' : 'Muddat o‘tgan'}</Badge>}
+          {formatDateTime(a.dueAtUtc)} {!active && <Badge tone="amber">{t(a.status === 'Closed' ? 'myAssignments.closed' : 'myAssignments.overdue')}</Badge>}
         </dd>
-        <dt>Urinishlar</dt>
+        <dt>{t('myAssignments.attempts')}</dt>
         <dd>
           {a.attemptsUsed}
           {a.maxAttempts > 0 ? ` / ${a.maxAttempts}` : ''}
         </dd>
-        <dt>Eng yaxshi ball</dt>
+        <dt>{t('myAssignments.bestScore')}</dt>
         <dd>{a.bestScore ?? '—'}</dd>
         {a.lastSubmissionStatus && (
           <>
-            <dt>Oxirgi urinish</dt>
+            <dt>{t('myAssignments.lastAttempt')}</dt>
             <dd>
               <Badge tone={submissionStatusTone[a.lastSubmissionStatus]}>{submissionStatusLabels[a.lastSubmissionStatus]}</Badge>
             </dd>
@@ -78,7 +81,7 @@ function AssignmentCard({ a }: { a: StudentAssignment }) {
       </dl>
       <div className="card__actions">
         <Link to={`/student/assignments/${a.id}`} className="btn btn--primary btn--sm">
-          {active ? 'Yechish' : 'Ko‘rish'}
+          {t(active ? 'myAssignments.solve' : 'myAssignments.view')}
         </Link>
       </div>
     </article>

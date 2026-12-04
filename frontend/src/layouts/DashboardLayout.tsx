@@ -1,25 +1,33 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useNavigate } from 'react-router'
+import { LanguageSwitcher } from '../components/LanguageSwitcher'
+import { NotificationBell } from '../components/NotificationBell'
 import { useAuth } from '../hooks/useAuth'
 import type { UserRole } from '../types/api'
 import { roleLabels } from '../types/labels'
 
 interface NavItem {
   to: string
+  /** nav.* tarjima kaliti */
   label: string
   roles: UserRole[]
 }
 
 const navItems: NavItem[] = [
-  { to: '/', label: 'Bosh sahifa', roles: ['Admin', 'Teacher', 'Student'] },
-  { to: '/student/assignments', label: 'Topshiriqlarim', roles: ['Student'] },
-  { to: '/admin/users', label: 'Foydalanuvchilar', roles: ['Admin'] },
-  { to: '/teacher/subjects', label: 'Fanlar', roles: ['Admin', 'Teacher'] },
-  { to: '/teacher/groups', label: 'Guruhlar', roles: ['Admin', 'Teacher'] },
-  { to: '/teacher/assignments', label: 'Topshiriqlar', roles: ['Admin', 'Teacher'] },
+  { to: '/', label: 'home', roles: ['Admin', 'Teacher', 'Student'] },
+  { to: '/student/assignments', label: 'myAssignments', roles: ['Student'] },
+  { to: '/student/results', label: 'myResults', roles: ['Student'] },
+  { to: '/admin/users', label: 'users', roles: ['Admin'] },
+  { to: '/teacher/subjects', label: 'subjects', roles: ['Admin', 'Teacher'] },
+  { to: '/teacher/groups', label: 'groups', roles: ['Admin', 'Teacher'] },
+  { to: '/teacher/assignments', label: 'assignments', roles: ['Admin', 'Teacher'] },
+  { to: '/teacher/statistics', label: 'statistics', roles: ['Admin', 'Teacher'] },
+  { to: '/notifications', label: 'notifications', roles: ['Admin', 'Teacher', 'Student'] },
 ]
 
 export function DashboardLayout() {
+  const { t } = useTranslation()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -41,7 +49,7 @@ export function DashboardLayout() {
             .filter((item) => item.roles.includes(user.role))
             .map((item) => (
               <NavLink key={item.to} to={item.to} end={item.to === '/'} className="sidebar__link">
-                {item.label}
+                {t(`nav.${item.label}`)}
               </NavLink>
             ))}
         </nav>
@@ -52,11 +60,13 @@ export function DashboardLayout() {
             type="button"
             className="btn btn--ghost btn--icon topbar__menu"
             onClick={() => setMenuOpen((o) => !o)}
-            aria-label="Menyu"
+            aria-label={t('nav.menu')}
           >
             ☰
           </button>
           <div className="topbar__user">
+            <LanguageSwitcher />
+            <NotificationBell />
             <span>
               <strong>
                 {user.firstName} {user.lastName}
@@ -64,7 +74,7 @@ export function DashboardLayout() {
               <span className="muted"> · {roleLabels[user.role]}</span>
             </span>
             <button type="button" className="btn btn--ghost" onClick={handleLogout}>
-              Chiqish
+              {t('nav.logout')}
             </button>
           </div>
         </header>

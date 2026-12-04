@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -51,6 +52,8 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             services.AddDbContext<ApplicationDbContext>(o => o.UseInMemoryDatabase(_databaseName));
             services.RemoveAll<ICodeExecutor>();
             services.AddSingleton<ICodeExecutor>(Executor);
+            services.RemoveAll<IDistributedCache>();
+            services.AddDistributedMemoryCache();
             services.RemoveAll<IAiAssistant>();
             services.AddSingleton<IAiAssistant>(Ai);
             services.RemoveAll<TimeProvider>();

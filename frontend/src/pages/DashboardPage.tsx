@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import i18n from '../i18n'
 import { Alert, PageHeader, Spinner } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
 import { useAuth } from '../hooks/useAuth'
@@ -24,30 +26,31 @@ async function loadStats(user: User): Promise<Stat[]> {
     assignmentsService.list(),
   ])
   const stats: Stat[] = [
-    { label: user.role === 'Admin' ? 'Fanlar' : 'Mening fanlarim', value: subjects.length, to: '/teacher/subjects' },
-    { label: 'Guruhlar', value: groups.length, to: '/teacher/groups' },
-    { label: 'Topshiriqlar', value: assignments.length, to: '/teacher/assignments' },
+    { label: i18n.t(user.role === 'Admin' ? 'dashboard.subjects' : 'dashboard.mySubjects'), value: subjects.length, to: '/teacher/subjects' },
+    { label: i18n.t('dashboard.groups'), value: groups.length, to: '/teacher/groups' },
+    { label: i18n.t('dashboard.assignments'), value: assignments.length, to: '/teacher/assignments' },
     {
-      label: 'E’lon qilingan',
+      label: i18n.t('dashboard.published'),
       value: assignments.filter((a) => a.status === 'Published').length,
       to: '/teacher/assignments?status=Published',
     },
   ]
   if (user.role === 'Admin') {
     const users = await usersService.list({ pageSize: 1 })
-    stats.unshift({ label: 'Foydalanuvchilar', value: users.total, to: '/admin/users' })
+    stats.unshift({ label: i18n.t('dashboard.users'), value: users.total, to: '/admin/users' })
   }
   return stats
 }
 
 export function DashboardPage() {
+  const { t, i18n: { language } } = useTranslation()
   const { user } = useAuth()
-  const stats = useAsync(() => loadStats(user!), [user])
+  const stats = useAsync(() => loadStats(user!), [user, language])
   const health = useAsync(() => getHealth(), [])
 
   return (
     <>
-      <PageHeader title={`Xush kelibsiz, ${user!.firstName}!`} subtitle="EduCheck boshqaruv paneli" />
+      <PageHeader title={t('dashboard.welcome', { name: user!.firstName })} subtitle={t('dashboard.subtitle')} />
 
       {user!.role === 'Student' ? (
         <StudentHome />
@@ -70,8 +73,8 @@ export function DashboardPage() {
       )}
 
       <section className="card card--muted">
-        <h2>Backend holati</h2>
-        {health.loading && <p>Tekshirilmoqda…</p>}
+        <h2>{t('dashboard.backendStatus')}</h2>
+        {health.loading && <p>{t('dashboard.checking')}</p>}
         {health.data && (
           <p className="ok">
             ✅ {health.data.status} · {health.data.service} v{health.data.version} ({health.data.environment})
@@ -84,16 +87,17 @@ export function DashboardPage() {
 }
 
 function StudentHome() {
+  const { t } = useTranslation()
   const assignments = useAsync(() => studentService.listAssignments(), [])
   const active = assignments.data?.filter((a) => isActive(a)) ?? []
   return (
     <section className="card">
-      <h2>Yaqin muddatlar</h2>
+      <h2>{t('dashboard.upcoming')}</h2>
       <Alert>{assignments.error}</Alert>
       {assignments.loading ? (
         <Spinner />
       ) : active.length === 0 ? (
-        <p className="muted">Faol topshiriq yo‘q. O‘qituvchingiz topshiriq e’lon qilsa, shu yerda ko‘rinadi.</p>
+        <p className="muted">{t('dashboard.noActive')}</p>
       ) : (
         <ul className="deadline-list">
           {active.slice(0, 5).map((a) => (
@@ -101,14 +105,14 @@ function StudentHome() {
               <Link to={`/student/assignments/${a.id}`}>{a.title}</Link>
               <span className="muted small">
                 {a.subjectName} · {formatDateTime(a.dueAtUtc)}
-                {a.bestScore != null && ` · eng yaxshi: ${a.bestScore}/${a.maxScore}`}
+                {a.bestScore != null && ` · ${t('dashboard.best', { score: a.bestScore, max: a.maxScore })}`}
               </span>
             </li>
           ))}
         </ul>
       )}
       <Link to="/student/assignments" className="btn btn--ghost btn--sm">
-        Barcha topshiriqlar
+        {t('dashboard.allAssignments')}
       </Link>
     </section>
   )

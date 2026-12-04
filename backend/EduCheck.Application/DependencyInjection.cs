@@ -22,6 +22,8 @@ public static class DependencyInjection
         services.AddScoped<IAiFeedbackService, AiFeedbackService>();
         services.AddScoped<IAiFeedbackProcessor, AiFeedbackProcessor>();
         services.AddScoped<IDeadlineReminderService, DeadlineReminderService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IStatisticsService, StatisticsService>();
         services.AddSingleton(TimeProvider.System);
         return services;
     }

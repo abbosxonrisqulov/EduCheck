@@ -1,12 +1,28 @@
-import type { AssignmentDifficulty, AssignmentStatus, ProgrammingLanguage, SubmissionStatus, TestResultStatus, UserRole } from './api'
+import i18n from '../i18n'
+import type {
+  AiFeedbackStatus,
+  AssignmentDifficulty,
+  AssignmentStatus,
+  NotificationType,
+  ProgrammingLanguage,
+  SubmissionStatus,
+  TestResultStatus,
+  UserRole,
+} from './api'
 
-// Interfeys matnlari hozircha o'zbekcha; 9-haftada i18next'ga o'tkaziladi.
-
-export const roleLabels: Record<UserRole, string> = {
-  Admin: 'Administrator',
-  Teacher: "O'qituvchi",
-  Student: 'Talaba',
+/**
+ * Enum yorliqlari joriy tilda. Proxy har murojaatda i18n'dan o'qiydi, shuning uchun `statusLabels[s]` kabi
+ * chaqiruvlar til almashganda ham to'g'ri matn qaytaradi.
+ */
+function translated<K extends string>(prefix: string, keys: readonly K[]): Record<K, string> {
+  // Kalitlar nishon obyektda turadi, shuning uchun Object.keys() ham ishlaydi (masalan, select variantlari uchun).
+  const target = Object.fromEntries(keys.map((k) => [k, k])) as unknown as Record<K, string>
+  return new Proxy(target, {
+    get: (obj, key) => (typeof key === 'string' && key in obj ? i18n.t(`${prefix}.${key}`) : undefined),
+  })
 }
+
+export const roleLabels = translated<UserRole>('enums.role', ['Admin', 'Teacher', 'Student'])
 
 export const languageLabels: Record<ProgrammingLanguage, string> = {
   Python: 'Python',
@@ -17,29 +33,16 @@ export const languageLabels: Record<ProgrammingLanguage, string> = {
   Pascal: 'Pascal',
 }
 
-export const difficultyLabels: Record<AssignmentDifficulty, string> = {
-  Easy: 'Oson',
-  Medium: "O'rta",
-  Hard: 'Qiyin',
-}
+export const difficultyLabels = translated<AssignmentDifficulty>('enums.difficulty', ['Easy', 'Medium', 'Hard'])
 
-export const statusLabels: Record<AssignmentStatus, string> = {
-  Draft: 'Qoralama',
-  Published: "E'lon qilingan",
-  Closed: 'Yopilgan',
-}
+export const statusLabels = translated<AssignmentStatus>('enums.assignmentStatus', ['Draft', 'Published', 'Closed'])
 
 export const statusTone = { Draft: 'neutral', Published: 'green', Closed: 'amber' } as const satisfies Record<
   AssignmentStatus,
   string
 >
 
-export const submissionStatusLabels: Record<SubmissionStatus, string> = {
-  Pending: 'Navbatda',
-  Running: 'Tekshirilmoqda',
-  Completed: 'Tekshirildi',
-  Failed: 'Xato',
-}
+export const submissionStatusLabels = translated<SubmissionStatus>('enums.submissionStatus', ['Pending', 'Running', 'Completed', 'Failed'])
 
 export const submissionStatusTone = {
   Pending: 'neutral',
@@ -48,15 +51,24 @@ export const submissionStatusTone = {
   Failed: 'red',
 } as const satisfies Record<SubmissionStatus, string>
 
-export const testResultLabels: Record<TestResultStatus, string> = {
-  Passed: 'O‘tdi',
-  WrongAnswer: 'Noto‘g‘ri javob',
-  TimeLimitExceeded: 'Vaqt limiti oshdi',
-  MemoryLimitExceeded: 'Xotira limiti oshdi',
-  RuntimeError: 'Bajarilishda xato',
-  CompilationError: 'Kompilyatsiya xatosi',
-  InternalError: 'Tizim xatosi',
-}
+export const testResultLabels = translated<TestResultStatus>('enums.testResult', [
+  'Passed',
+  'WrongAnswer',
+  'TimeLimitExceeded',
+  'MemoryLimitExceeded',
+  'RuntimeError',
+  'CompilationError',
+  'InternalError',
+])
+
+export const aiStatusLabels = translated<AiFeedbackStatus>('enums.aiStatus', ['Pending', 'Running', 'Ready', 'Failed'])
+export const notificationTypeLabels = translated<NotificationType>('enums.notificationType', [
+  'System',
+  'AssignmentPublished',
+  'DeadlineReminder',
+  'SubmissionGraded',
+  'FeedbackReady',
+])
 
 /** Monaco Editor til identifikatorlari. */
 export const monacoLanguage: Record<ProgrammingLanguage, string> = {

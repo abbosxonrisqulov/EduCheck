@@ -16,6 +16,9 @@ import { GroupDetailsPage } from './pages/teacher/GroupDetailsPage'
 import { GroupsPage } from './pages/teacher/GroupsPage'
 import { SubjectsPage } from './pages/teacher/SubjectsPage'
 import { AuthProvider } from './store/AuthProvider'
+import { NotificationsPage } from './pages/common/NotificationsPage'
+import { StudentResultsPage } from './pages/statistics/StudentResultsPage'
+import { TeacherStatisticsPage } from './pages/statistics/TeacherStatisticsPage'
 
 export default function App() {
   return (
@@ -42,14 +45,17 @@ export default function App() {
                 <Route path="assignments" element={<AssignmentsPage />} />
                 <Route path="assignments/new" element={<AssignmentEditPage />} />
                 <Route path="assignments/:id" element={<AssignmentEditPage />} />
+                <Route path="statistics" element={<TeacherStatisticsPage />} />
               </Route>
 
               <Route path="student" element={<RequireAuth roles={['Student']} />}>
                 <Route path="assignments" element={<MyAssignmentsPage />} />
                 <Route path="assignments/:id" element={<StudentAssignmentPage />} />
+                <Route path="results" element={<StudentResultsPage />} />
               </Route>
 
               <Route path="submissions/:id" element={<SubmissionDetailsPage />} />
+              <Route path="notifications" element={<NotificationsPage />} />
 
               <Route path="*" element={<NotFoundPage />} />
             </Route>

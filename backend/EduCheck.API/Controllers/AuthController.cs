@@ -59,4 +59,10 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
     [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]
     public Task<UserDto> Me(CancellationToken ct) =>
         auth.GetCurrentUserAsync(User.GetRequiredUserId(), ct);
+
+    /// <summary>Interfeys tilini profilda saqlash (uz, ru, en).</summary>
+    [Authorize]
+    [HttpPut("me/language")]
+    public Task<UserDto> UpdateLanguage(UpdateLanguageRequest request, CancellationToken ct) =>
+        auth.UpdateLanguageAsync(User.GetRequiredUserId(), request.Language, ct);
 }

@@ -1,3 +1,4 @@
+using EduCheck.Application.DTOs.Notifications;
 using EduCheck.Application.Interfaces.Persistence;
 using EduCheck.Domain.Entities;
 using EduCheck.Domain.Enums;
@@ -9,6 +10,37 @@ namespace EduCheck.Infrastructure.Repositories;
 public sealed class NotificationRepository(ApplicationDbContext db) : INotificationRepository
 {
     public void Add(Notification notification) => db.Notifications.Add(notification);
+
+    public async Task<IReadOnlyList<NotificationDto>> ListAsync(Guid userId, bool unreadOnly, int skip, int take, CancellationToken ct = default) =>
+        await Query(userId, unreadOnly)
+            .OrderByDescending(n => n.CreatedAtUtc).ThenByDescending(n => n.Id)
+            .Skip(skip).Take(take)
+            .Select(n => new NotificationDto(n.Id, n.Type, n.Title, n.Message, n.Link, n.ReadAtUtc != null, n.CreatedAtUtc))
+            .ToListAsync(ct);
+
+    public Task<int> CountAsync(Guid userId, bool unreadOnly, CancellationToken ct = default) =>
+        Query(userId, unreadOnly).CountAsync(ct);
+
+    public Task<Notification?> GetOwnedAsync(Guid id, Guid userId, CancellationToken ct = default) =>
+        db.Notifications.FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId, ct);
+
+    public async Task<int> MarkAllReadAsync(Guid userId, DateTime nowUtc, CancellationToken ct = default)
+    {
+        if (db.Database.IsRelational())
+        {
+            return await db.Notifications
+                .Where(n => n.UserId == userId && n.ReadAtUtc == null)
+                .ExecuteUpdateAsync(u => u.SetProperty(n => n.ReadAtUtc, nowUtc), ct);
+        }
+
+        var unread = await db.Notifications.Where(n => n.UserId == userId && n.ReadAtUtc == null).ToListAsync(ct);
+        unread.ForEach(n => n.MarkAsRead(nowUtc));
+        await db.SaveChangesAsync(ct);
+        return unread.Count;
+    }
+
+    private IQueryable<Notification> Query(Guid userId, bool unreadOnly) =>
+        db.Notifications.AsNoTracking().Where(n => n.UserId == userId && (!unreadOnly || n.ReadAtUtc == null));
 
     public async Task<IReadOnlyList<DeadlineReminderCandidate>> ListDeadlineReminderCandidatesAsync(
         DateTime fromUtc, DateTime toUtc, CancellationToken ct = default)

@@ -19,6 +19,8 @@ public class User : BaseEntity, IOwnedResource
     public Role? Role { get; set; }
 
     public bool IsActive { get; set; } = true;
+    /// <summary>Interfeys tili: uz (standart), ru yoki en.</summary>
+    public string PreferredLanguage { get; set; } = "uz";
     public DateTime? LastLoginAtUtc { get; set; }
     public int FailedLoginCount { get; private set; }
     public DateTime? LockoutEndUtc { get; private set; }
@@ -52,4 +54,6 @@ public class User : BaseEntity, IOwnedResource
     }
 
     public void ChangeRole(UserRole role) => RoleId = role;
+
+    public static readonly IReadOnlyList<string> SupportedLanguages = ["uz", "ru", "en"];
 }

@@ -1,5 +1,7 @@
 using EduCheck.Application.DTOs.Assignments;
 using EduCheck.Application.DTOs.Groups;
+using EduCheck.Application.DTOs.Notifications;
+using EduCheck.Application.DTOs.Statistics;
 using EduCheck.Application.DTOs.Subjects;
 using EduCheck.Application.DTOs.Submissions;
 using EduCheck.Domain.Entities;
@@ -112,6 +114,13 @@ public interface INotificationRepository
 {
     void Add(Notification notification);
 
+    Task<IReadOnlyList<NotificationDto>> ListAsync(Guid userId, bool unreadOnly, int skip, int take, CancellationToken ct = default);
+    Task<int> CountAsync(Guid userId, bool unreadOnly, CancellationToken ct = default);
+    /// <summary>Foydalanuvchining bitta bildirishnomasi (kuzatiladi). Boshqa foydalanuvchiniki bo'lsa null.</summary>
+    Task<Notification?> GetOwnedAsync(Guid id, Guid userId, CancellationToken ct = default);
+    /// <summary>Barcha o'qilmaganlarni o'qilgan deb belgilaydi, belgilanganlar sonini qaytaradi.</summary>
+    Task<int> MarkAllReadAsync(Guid userId, DateTime nowUtc, CancellationToken ct = default);
+
     /// <summary>
     /// Muddati [fromUtc; toUtc] oralig'ida tugaydigan e'lon qilingan topshiriqlar bo'yicha hali yechim yubormagan
     /// va eslatma olmagan talabalar.
@@ -133,6 +142,34 @@ public interface IAiFeedbackRepository
     Task<AiFeedback?> GetForProcessingAsync(Guid id, CancellationToken ct = default);
     Task<int> RequeueStaleAsync(DateTime startedBeforeUtc, CancellationToken ct = default);
     void Add(AiFeedback feedback);
+}
+
+public sealed record StudentInfo(Guid Id, string FirstName, string LastName, string Email, string GroupNames)
+{
+    public string FullName => $"{LastName} {FirstName}";
+}
+
+public sealed record SubmissionScoreRow(
+    Guid Id, Guid StudentId, Guid AssignmentId, int AttemptNumber, DateTime SubmittedAtUtc, bool IsLate,
+    SubmissionStatus Status, decimal? FinalScore);
+
+public sealed record TestResultRow(Guid SubmissionId, int OrderIndex, bool IsHidden, TestResultStatus Status);
+
+public sealed record GroupInfo(Guid Id, string Name);
+
+/// <summary>Statistika uchun xom ma'lumotlar. Hisob-kitob Application qatlamida (StatisticsService).</summary>
+public interface IStatisticsRepository
+{
+    /// <summary>Topshiriq berilgan guruhlardagi talabalar (guruh nomlari bilan).</summary>
+    Task<IReadOnlyList<StudentInfo>> ListAssignedStudentsAsync(Guid assignmentId, CancellationToken ct = default);
+    Task<IReadOnlyList<StudentInfo>> ListGroupStudentsAsync(Guid groupId, CancellationToken ct = default);
+    Task<IReadOnlyList<SubmissionScoreRow>> ListSubmissionScoresAsync(IReadOnlyCollection<Guid> assignmentIds, CancellationToken ct = default);
+    /// <summary>Har bir urinishning oxirgi yakunlangan tekshiruvidagi test natijalari.</summary>
+    Task<IReadOnlyList<TestResultRow>> ListLatestResultsAsync(IReadOnlyCollection<Guid> submissionIds, CancellationToken ct = default);
+    /// <summary>Guruhga berilgan e'lon qilingan/yopilgan topshiriqlar. teacherId berilsa, faqat shu o'qituvchi fanlaridagilar.</summary>
+    Task<IReadOnlyList<RatingAssignmentDto>> ListGroupAssignmentsAsync(Guid groupId, Guid? teacherId, Guid? subjectId, CancellationToken ct = default);
+    Task<IReadOnlyList<GroupInfo>> ListStudentGroupsAsync(Guid studentId, CancellationToken ct = default);
+    Task<OverviewDto> GetOverviewAsync(DateTime nowUtc, CancellationToken ct = default);
 }
 
 /// <summary>Topshiriqlar filtri. <see cref="TeacherId"/> berilsa, faqat shu o'qituvchi fanlaridagi topshiriqlar.</summary>

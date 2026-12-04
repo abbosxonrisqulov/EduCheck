@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { applyLanguage, isLanguage, type LanguageCode } from '../i18n'
 import { refreshSession, setSessionExpiredHandler } from '../services/apiClient'
 import { authService } from '../services/authService'
 import { tokenStore } from '../services/tokenStore'
@@ -21,6 +22,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelled = true
     }
   }, [])
+
+  // Kirgandan keyin profildagi til qo'llanadi (boshqa qurilmada tanlangan til ham saqlanadi).
+  useEffect(() => {
+    if (user && isLanguage(user.preferredLanguage)) applyLanguage(user.preferredLanguage)
+  }, [user])
 
   useEffect(() => {
     setSessionExpiredHandler(() => setUser(null))
@@ -47,6 +53,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const value = useMemo<AuthState>(() => ({ user, initializing, login, logout }), [user, initializing, login, logout])
+  const setLanguage = useCallback(
+    async (code: LanguageCode) => {
+      applyLanguage(code)
+      if (user && user.preferredLanguage !== code) {
+        try {
+          setUser(await authService.updateLanguage(code))
+        } catch {
+          // Profilga saqlab bo'lmasa ham interfeys tili o'zgaradi (brauzerda saqlanadi).
+        }
+      }
+    },
+    [user],
+  )
+
+  const value = useMemo<AuthState>(
+    () => ({ user, initializing, login, logout, setLanguage }),
+    [user, initializing, login, logout, setLanguage],
+  )
   return <AuthContext value={value}>{children}</AuthContext>
 }

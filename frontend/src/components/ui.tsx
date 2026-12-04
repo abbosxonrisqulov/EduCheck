@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import i18n from '../i18n'
 
-export function Spinner({ label = 'Yuklanmoqda…' }: { label?: string }) {
+export function Spinner({ label = i18n.t('common.loading') }: { label?: string }) {
   return (
     <div className="spinner" role="status">
       <span className="spinner__dot" aria-hidden /> {label}
@@ -85,7 +86,7 @@ export function Modal({ title, open, onClose, children, wide }: ModalProps) {
         <>
           <header className="modal__header">
             <h2>{title}</h2>
-            <button type="button" className="btn btn--ghost btn--icon" onClick={onClose} aria-label="Yopish">
+            <button type="button" className="btn btn--ghost btn--icon" onClick={onClose} aria-label={i18n.t('common.close')}>
               ×
             </button>
           </header>
@@ -107,16 +108,16 @@ interface ConfirmProps {
   onCancel: () => void
 }
 
-export function ConfirmDialog({ open, title, message, confirmLabel = 'Tasdiqlash', danger, busy, onConfirm, onCancel }: ConfirmProps) {
+export function ConfirmDialog({ open, title, message, confirmLabel = i18n.t('common.confirm'), danger, busy, onConfirm, onCancel }: ConfirmProps) {
   return (
     <Modal title={title} open={open} onClose={onCancel}>
       <p>{message}</p>
       <div className="form-actions">
         <button type="button" className="btn btn--ghost" onClick={onCancel} disabled={busy}>
-          Bekor qilish
+          {i18n.t('common.cancel')}
         </button>
         <button type="button" className={`btn ${danger ? 'btn--danger' : 'btn--primary'}`} onClick={onConfirm} disabled={busy}>
-          {busy ? 'Bajarilmoqda…' : confirmLabel}
+          {busy ? i18n.t('common.processing') : confirmLabel}
         </button>
       </div>
     </Modal>

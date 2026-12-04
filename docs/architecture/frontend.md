@@ -51,3 +51,25 @@ Server qaytargan xato (`ProblemDetails.detail` yoki `errors`) formaning tepasida
 - 6-hafta: talaba kabineti, Monaco Editor.
 - 9-hafta: matnlar `i18next` ga ko'chiriladi (hozir o'zbekcha matnlar komponentlar ichida, `types/labels.ts`).
 - 10-hafta: Vitest bilan frontend testlari.
+
+
+## Ko'p tillilik (9-hafta)
+
+- [i18next](https://www.i18next.com/) + `react-i18next`. Tillar: **o'zbekcha (standart)**, ruscha, inglizcha.
+- Tarjimalar: `src/i18n/locales/{uz,ru,en}.ts`. `uz.ts` asosiy fayl, `ru.ts` va `en.ts` uning turiga
+  (`Translation`) mos bo'lishi shart: kalit tushib qolsa TypeScript xato beradi.
+- Kirishdan oldin til brauzerda (`localStorage`), kirgandan keyin foydalanuvchi profilida (`PUT /auth/me/language`)
+  saqlanadi va boshqa qurilmada ham qo'llanadi.
+- Enum yorliqlari (`types/labels.ts`) Proxy orqali joriy tilda qaytariladi.
+- Tarjima qilingan sahifalar: kirish/ro'yxatdan o'tish, bosh sahifa, menyu, talaba kabineti (topshiriqlar, yechish,
+  sinab ko'rish, urinish tafsilotlari, AI paneli, natijalar), bildirishnomalar, statistika.
+- O'qituvchi/administrator boshqaruv formalari (fanlar, guruhlar, topshiriq muharriri, foydalanuvchilar) va server
+  xabarlari (xatolar, bildirishnoma matni) hozircha o'zbekcha.
+
+## Statistika sahifalari
+
+- `/student/results` — talabaning natijalari va guruhdagi o'rni.
+- `/teacher/statistics` — administrator uchun umumiy ko'rsatkichlar, guruh reytingi va topshiriq statistikasi;
+  Excel/PDF eksport tugmalari. Tanlangan guruh/topshiriq URL'da (`?group=&assignment=`) saqlanadi.
+- `/notifications` — bildirishnomalar; yuqori paneldagi 🔔 o'qilmaganlar sonini har 30 soniyada yangilaydi.
+- Diagrammalar tashqi kutubxonasiz, sof CSS bilan chiziladi (bundle hajmi oshmaydi).

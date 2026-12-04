@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Alert, Field } from '../../components/ui'
 import { useAuth } from '../../hooks/useAuth'
@@ -8,6 +9,7 @@ import { email, hasErrors, required, validate, type Errors } from '../../utils/v
 type Form = { email: string; password: string }
 
 export function LoginPage() {
+  const { t } = useTranslation()
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -38,10 +40,10 @@ export function LoginPage() {
 
   return (
     <form onSubmit={submit} noValidate>
-      <h1>Tizimga kirish</h1>
-      {registered && <Alert kind="success">Ro‘yxatdan o‘tdingiz. Endi tizimga kiring.</Alert>}
+      <h1>{t('auth.loginTitle')}</h1>
+      {registered && <Alert kind="success">{t('auth.registered')}</Alert>}
       <Alert>{serverError}</Alert>
-      <Field label="Email" error={errors.email}>
+      <Field label={t('auth.email')} error={errors.email}>
         {(id) => (
           <input
             id={id}
@@ -53,7 +55,7 @@ export function LoginPage() {
           />
         )}
       </Field>
-      <Field label="Parol" error={errors.password}>
+      <Field label={t('auth.password')} error={errors.password}>
         {(id) => (
           <input
             id={id}
@@ -65,10 +67,10 @@ export function LoginPage() {
         )}
       </Field>
       <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
-        {busy ? 'Kirilmoqda…' : 'Kirish'}
+        {busy ? t('auth.loggingIn') : t('auth.login')}
       </button>
       <p className="muted center">
-        Hisobingiz yo‘qmi? <Link to="/register">Talaba sifatida ro‘yxatdan o‘ting</Link>
+        {t('auth.noAccount')} <Link to="/register">{t('auth.registerAsStudent')}</Link>
       </p>
     </form>
   )

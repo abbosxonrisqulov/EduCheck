@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { LazyCodeEditor } from '../../components/LazyCodeEditor'
 import { Alert, Badge, EmptyState, Spinner } from '../../components/ui'
@@ -22,15 +23,17 @@ import { RunPanel } from './RunPanel'
 const MAX_SOURCE = 65536
 
 export function StudentAssignmentPage() {
+  const { t } = useTranslation()
   const { id = '' } = useParams()
   const details = useAsync(() => studentService.getAssignment(id), [id])
 
   if (details.loading && !details.data) return <Spinner />
-  if (details.error || !details.data) return <Alert>{details.error ?? 'Topshiriq topilmadi'}</Alert>
+  if (details.error || !details.data) return <Alert>{details.error ?? t('workspace.notFound')}</Alert>
   return <Workspace key={id} details={details.data} reload={details.reload} />
 }
 
 function Workspace({ details, reload }: { details: StudentAssignmentDetails; reload: () => void }) {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const a = details.assignment
   // Qoralama brauzerda saqlanadi: sahifa yopilsa ham yozilgan kod yo'qolmaydi.
@@ -53,12 +56,12 @@ function Workspace({ details, reload }: { details: StudentAssignmentDetails; rel
   const submit = async () => {
     setError(null)
     setNotice(null)
-    if (!code.trim()) return setError('Kod bo‘sh.')
-    if (code.length > MAX_SOURCE) return setError('Kod juda katta (64 KB dan oshmasin).')
+    if (!code.trim()) return setError(t('workspace.emptyCode'))
+    if (code.length > MAX_SOURCE) return setError(t('workspace.tooLarge'))
     setBusy(true)
     try {
       const created = await studentService.submit(a.id, code)
-      setNotice(`${created.attemptNumber}-urinish yuborildi va tekshirish navbatiga qo‘yildi.`)
+      setNotice(t('workspace.submitted', { attempt: created.attemptNumber }))
       submissions.reload()
       reload()
     } catch (e) {
@@ -71,14 +74,14 @@ function Workspace({ details, reload }: { details: StudentAssignmentDetails; rel
   return (
     <>
       <p className="breadcrumbs">
-        <Link to="/student/assignments">← Topshiriqlarim</Link>
+        <Link to="/student/assignments">{t('workspace.back')}</Link>
       </p>
       <header className="page-header">
         <div>
           <span className="muted small">{a.subjectName}</span>
           <h1>{a.title}</h1>
           <p className="muted">
-            {languageLabels[a.language]} · {difficultyLabels[a.difficulty]} · {a.maxScore} ball · muddat:{' '}
+            {languageLabels[a.language]} · {difficultyLabels[a.difficulty]} · {a.maxScore} {t('common.points')} · {t('workspace.due')}:{' '}
             {formatDateTime(a.dueAtUtc)}
           </p>
         </div>
@@ -86,43 +89,43 @@ function Workspace({ details, reload }: { details: StudentAssignmentDetails; rel
 
       <div className="workspace">
         <section className="card workspace__task">
-          <h2>Masala sharti</h2>
+          <h2>{t('workspace.statement')}</h2>
           <div className="statement">{details.description}</div>
           <dl className="meta">
-            <dt>Vaqt limiti</dt>
+            <dt>{t('workspace.timeLimit')}</dt>
             <dd>{details.timeLimitMs} ms</dd>
-            <dt>Xotira limiti</dt>
+            <dt>{t('workspace.memoryLimit')}</dt>
             <dd>{Math.round(details.memoryLimitKb / 1024)} MB</dd>
-            <dt>Urinishlar</dt>
+            <dt>{t('workspace.attempts')}</dt>
             <dd>
               {a.attemptsUsed}
-              {a.maxAttempts > 0 ? ` / ${a.maxAttempts}` : ' (cheksiz)'}
+              {a.maxAttempts > 0 ? ` / ${a.maxAttempts}` : ` (${t('common.unlimited')})`}
             </dd>
           </dl>
 
-          <h2 className="mt">Namunaviy testlar</h2>
-          {details.sampleTests.map((t) => (
-            <div key={t.orderIndex} className="sample">
+          <h2 className="mt">{t('workspace.samples')}</h2>
+          {details.sampleTests.map((sample) => (
+            <div key={sample.orderIndex} className="sample">
               <div>
-                <span className="muted small">Kirish</span>
-                <pre className="io io--block">{t.input || ' '}</pre>
+                <span className="muted small">{t('workspace.input')}</span>
+                <pre className="io io--block">{sample.input || ' '}</pre>
               </div>
               <div>
-                <span className="muted small">Chiqish</span>
-                <pre className="io io--block">{t.expectedOutput}</pre>
+                <span className="muted small">{t('workspace.output')}</span>
+                <pre className="io io--block">{sample.expectedOutput}</pre>
               </div>
             </div>
           ))}
           {details.hiddenTestCount > 0 && (
-            <p className="muted small">Yana {details.hiddenTestCount} ta yashirin test bilan tekshiriladi.</p>
+            <p className="muted small">{t('workspace.hiddenTests', { count: details.hiddenTestCount })}</p>
           )}
         </section>
 
         <section className="card workspace__editor">
           <div className="section-head">
-            <h2>Yechim ({languageLabels[a.language]})</h2>
+            <h2>{t('workspace.solution', { language: languageLabels[a.language] })}</h2>
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => changeCode(starterCode[a.language])}>
-              Boshlang‘ich kod
+              {t('workspace.starter')}
             </button>
           </div>
           <LazyCodeEditor value={code} language={monacoLanguage[a.language]} onChange={changeCode} readOnly={!details.canSubmit} />
@@ -132,14 +135,14 @@ function Workspace({ details, reload }: { details: StudentAssignmentDetails; rel
           <RunPanel assignmentId={a.id} code={code} disabled={a.status !== 'Published'} />
           <div className="form-actions">
             <button type="button" className="btn btn--primary" onClick={submit} disabled={busy || !details.canSubmit}>
-              {busy ? 'Yuborilmoqda…' : 'Yechimni yuborish'}
+              {busy ? t('common.submitting') : t('workspace.submit')}
             </button>
           </div>
         </section>
       </div>
 
       <section className="card">
-        <h2>Urinishlarim</h2>
+        <h2>{t('workspace.myAttempts')}</h2>
         <SubmissionsTable items={submissions.data} loading={submissions.loading} error={submissions.error} />
       </section>
     </>
@@ -147,35 +150,36 @@ function Workspace({ details, reload }: { details: StudentAssignmentDetails; rel
 }
 
 function SubmissionsTable({ items, loading, error }: { items?: SubmissionSummary[]; loading: boolean; error: string | null }) {
+  const { t } = useTranslation()
   if (error) return <Alert>{error}</Alert>
   if (loading && !items) return <Spinner />
-  if (!items?.length) return <EmptyState title="Hali yechim yubormagansiz" />
+  if (!items?.length) return <EmptyState title={t('workspace.noAttempts')} />
   return (
     <div className="table-wrap">
       <table className="table">
         <thead>
           <tr>
             <th>#</th>
-            <th>Yuborilgan</th>
-            <th>Holat</th>
-            <th>Testlar</th>
-            <th>Ball</th>
-            <th aria-label="Batafsil" />
+            <th>{t('workspace.submittedAt')}</th>
+            <th>{t('workspace.status')}</th>
+            <th>{t('workspace.tests')}</th>
+            <th>{t('workspace.score')}</th>
+            <th aria-label={t('common.details')} />
           </tr>
         </thead>
         <tbody>
           {items.map((s) => (
             <tr key={s.id}>
               <td data-label="#">{s.attemptNumber}</td>
-              <td data-label="Yuborilgan">{formatDateTime(s.submittedAtUtc)}</td>
-              <td data-label="Holat">
+              <td data-label={t('workspace.submittedAt')}>{formatDateTime(s.submittedAtUtc)}</td>
+              <td data-label={t('workspace.status')}>
                 <Badge tone={submissionStatusTone[s.status]}>{submissionStatusLabels[s.status]}</Badge>
               </td>
-              <td data-label="Testlar">{s.totalTests != null ? `${s.passedTests} / ${s.totalTests}` : '—'}</td>
-              <td data-label="Ball">{s.score != null ? `${s.score} / ${s.maxScore}` : '—'}</td>
+              <td data-label={t('workspace.tests')}>{s.totalTests != null ? `${s.passedTests} / ${s.totalTests}` : '—'}</td>
+              <td data-label={t('workspace.score')}>{s.score != null ? `${s.score} / ${s.maxScore}` : '—'}</td>
               <td className="table__actions">
                 <Link to={`/submissions/${s.id}`} className="btn btn--ghost btn--sm">
-                  Batafsil
+                  {t('common.details')}
                 </Link>
               </td>
             </tr>

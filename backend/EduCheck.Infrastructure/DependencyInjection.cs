@@ -1,9 +1,13 @@
 using EduCheck.Application.Ai;
 using EduCheck.Application.Interfaces.Ai;
 using EduCheck.Application.Interfaces.Auth;
+using EduCheck.Application.Interfaces.Reports;
+using EduCheck.Application.Services;
 using EduCheck.Application.Interfaces.Persistence;
 using EduCheck.Application.Interfaces.Execution;
 using EduCheck.Infrastructure.BackgroundJobs;
+using EduCheck.Infrastructure.Caching;
+using EduCheck.Infrastructure.Reports;
 using EduCheck.Infrastructure.ExternalServices.Ai;
 using EduCheck.Infrastructure.ExternalServices.Judge0;
 using EduCheck.Infrastructure.HealthChecks;
@@ -55,6 +59,16 @@ public static class DependencyInjection
         services.AddScoped<IExecutionJobRepository, ExecutionJobRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IAiFeedbackRepository, AiFeedbackRepository>();
+        services.AddScoped<IStatisticsRepository, StatisticsRepository>();
+
+        // Redis: qisqa muddatli kesh (umumiy statistika).
+        services.AddStackExchangeRedisCache(options =>
+        {
+            options.Configuration = redis;
+            options.InstanceName = "educheck:";
+        });
+        services.AddSingleton<IOverviewCache, DistributedOverviewCache>();
+        services.AddSingleton<IReportExporter, ReportExporter>();
 
         // Kod bajarish: Judge0 (sozlangan bo'lsa) va fon ishlovchisi.
         services.Configure<ExecutionWorkerOptions>(configuration.GetSection(ExecutionWorkerOptions.SectionName));

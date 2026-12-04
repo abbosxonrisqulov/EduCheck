@@ -11,6 +11,7 @@ export interface User {
   isActive: boolean
   createdAtUtc: string
   lastLoginAtUtc: string | null
+  preferredLanguage: 'uz' | 'ru' | 'en'
 }
 
 export interface UserSummary {
@@ -294,3 +295,102 @@ export interface AiFeedbackList {
   remainingToday: number
   items: AiFeedback[]
 }
+
+export type NotificationType = 'System' | 'AssignmentPublished' | 'DeadlineReminder' | 'SubmissionGraded' | 'FeedbackReady'
+
+export interface AppNotification {
+  id: string
+  type: NotificationType
+  title: string
+  message: string
+  link: string | null
+  isRead: boolean
+  createdAtUtc: string
+}
+
+export interface NotificationPage {
+  items: AppNotification[]
+  total: number
+  unreadCount: number
+  page: number
+  pageSize: number
+}
+
+export interface DailyCount {
+  date: string
+  count: number
+}
+
+export interface Overview {
+  students: number
+  teachers: number
+  subjects: number
+  groups: number
+  publishedAssignments: number
+  totalSubmissions: number
+  submissionsLast7Days: number
+  queueLength: number
+  aiRequestsLast7Days: number
+  averageScorePercent: number | null
+  submissionsPerDay: DailyCount[]
+  generatedAtUtc: string
+}
+
+export interface AssignmentStatistics {
+  assignmentId: string
+  title: string
+  maxScore: number
+  assignedStudents: number
+  submittedStudents: number
+  totalSubmissions: number
+  averageScore: number | null
+  medianScore: number | null
+  highestScore: number | null
+  lowestScore: number | null
+  fullScoreCount: number
+  lateSubmissions: number
+  scoreDistribution: { label: string; count: number }[]
+  tests: { orderIndex: number; isHidden: boolean; attempts: number; passed: number; passRate: number }[]
+  failureReasons: { status: TestResultStatus; count: number }[]
+}
+
+export interface StudentGradeRow {
+  studentId: string
+  fullName: string
+  email: string
+  groups: string
+  attempts: number
+  bestScore: number | null
+  maxScore: number
+  lastSubmittedAtUtc: string | null
+  bestSubmissionId: string | null
+}
+
+export interface AssignmentGrades {
+  assignmentId: string
+  title: string
+  subjectName: string
+  maxScore: number
+  rows: StudentGradeRow[]
+}
+
+export interface GroupRating {
+  groupId: string
+  groupName: string
+  maxTotal: number
+  assignments: { id: string; title: string; subjectName: string; maxScore: number }[]
+  rows: { rank: number; studentId: string; fullName: string; scores: (number | null)[]; total: number; percent: number; completed: number }[]
+}
+
+export interface StudentStatistics {
+  assignments: number
+  completed: number
+  totalSubmissions: number
+  earnedScore: number
+  maxScore: number
+  percent: number
+  subjects: { subjectName: string; assignments: number; completed: number; earnedScore: number; maxScore: number; percent: number }[]
+  ranks: { groupId: string; groupName: string; rank: number; of: number }[]
+}
+
+export type ReportFormat = 'xlsx' | 'pdf'
