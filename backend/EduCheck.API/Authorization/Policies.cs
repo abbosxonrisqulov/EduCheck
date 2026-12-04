@@ -12,6 +12,7 @@ public static class Policies
 {
     public const string AdminOnly = nameof(AdminOnly);
     public const string TeacherOrAdmin = nameof(TeacherOrAdmin);
+    public const string StudentOnly = nameof(StudentOnly);
     /// <summary>Resurs egasi yoki administrator.</summary>
     public const string OwnerOrAdmin = nameof(OwnerOrAdmin);
 }

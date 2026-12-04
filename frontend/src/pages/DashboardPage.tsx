@@ -5,7 +5,10 @@ import { useAuth } from '../hooks/useAuth'
 import { getHealth } from '../services/healthService'
 import { assignmentsService, groupsService, subjectsService } from '../services/teachingService'
 import { usersService } from '../services/usersService'
+import { studentService } from '../services/studentService'
 import type { User } from '../types/api'
+import { formatDateTime } from '../utils/format'
+import { isActive } from '../utils/studentAssignments'
 
 interface Stat {
   label: string
@@ -47,13 +50,7 @@ export function DashboardPage() {
       <PageHeader title={`Xush kelibsiz, ${user!.firstName}!`} subtitle="EduCheck boshqaruv paneli" />
 
       {user!.role === 'Student' ? (
-        <section className="card">
-          <h2>Talaba kabineti</h2>
-          <p>
-            Sizga biriktirilgan topshiriqlar, onlayn kod muharriri va yechim yuborish keyingi bosqichda (6-hafta)
-            qo‘shiladi. Hozircha o‘qituvchingiz sizni guruhga qo‘shishini kuting.
-          </p>
-        </section>
+        <StudentHome />
       ) : (
         <>
           <Alert>{stats.error}</Alert>
@@ -83,5 +80,36 @@ export function DashboardPage() {
         {health.error && <p className="error">❌ {health.error}</p>}
       </section>
     </>
+  )
+}
+
+function StudentHome() {
+  const assignments = useAsync(() => studentService.listAssignments(), [])
+  const active = assignments.data?.filter((a) => isActive(a)) ?? []
+  return (
+    <section className="card">
+      <h2>Yaqin muddatlar</h2>
+      <Alert>{assignments.error}</Alert>
+      {assignments.loading ? (
+        <Spinner />
+      ) : active.length === 0 ? (
+        <p className="muted">Faol topshiriq yo‘q. O‘qituvchingiz topshiriq e’lon qilsa, shu yerda ko‘rinadi.</p>
+      ) : (
+        <ul className="deadline-list">
+          {active.slice(0, 5).map((a) => (
+            <li key={a.id}>
+              <Link to={`/student/assignments/${a.id}`}>{a.title}</Link>
+              <span className="muted small">
+                {a.subjectName} · {formatDateTime(a.dueAtUtc)}
+                {a.bestScore != null && ` · eng yaxshi: ${a.bestScore}/${a.maxScore}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link to="/student/assignments" className="btn btn--ghost btn--sm">
+        Barcha topshiriqlar
+      </Link>
+    </section>
   )
 }

@@ -1,5 +1,6 @@
 using EduCheck.API.Authorization;
 using EduCheck.Application.DTOs.Assignments;
+using EduCheck.Application.DTOs.Submissions;
 using EduCheck.Application.Services;
 using EduCheck.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -15,7 +16,7 @@ namespace EduCheck.API.Controllers;
 [Authorize(Policy = Policies.TeacherOrAdmin)]
 [Route("api/v1/assignments")]
 [Produces("application/json")]
-public sealed class AssignmentsController(IAssignmentService assignments) : ControllerBase
+public sealed class AssignmentsController(IAssignmentService assignments, ISubmissionService submissions) : ControllerBase
 {
     [HttpGet]
     public Task<IReadOnlyList<AssignmentDto>> List([FromQuery] Guid? subjectId, [FromQuery] AssignmentStatus? status, CancellationToken ct) =>
@@ -55,6 +56,11 @@ public sealed class AssignmentsController(IAssignmentService assignments) : Cont
 
     [HttpPost("{id:guid}/reopen")]
     public Task<AssignmentDto> Reopen(Guid id, CancellationToken ct) => assignments.ReopenAsync(id, User.ToActor(), ct);
+
+    /// <summary>Topshiriqqa yuborilgan barcha urinishlar (eng yangisi birinchi).</summary>
+    [HttpGet("{id:guid}/submissions")]
+    public Task<IReadOnlyList<TeacherSubmissionDto>> ListSubmissions(Guid id, CancellationToken ct) =>
+        submissions.ListForAssignmentAsync(id, User.ToActor(), ct);
 
     [HttpGet("{id:guid}/test-cases")]
     public Task<IReadOnlyList<TestCaseDto>> ListTestCases(Guid id, CancellationToken ct) =>

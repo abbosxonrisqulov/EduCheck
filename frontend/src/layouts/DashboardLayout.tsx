@@ -12,6 +12,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { to: '/', label: 'Bosh sahifa', roles: ['Admin', 'Teacher', 'Student'] },
+  { to: '/student/assignments', label: 'Topshiriqlarim', roles: ['Student'] },
   { to: '/admin/users', label: 'Foydalanuvchilar', roles: ['Admin'] },
   { to: '/teacher/subjects', label: 'Fanlar', roles: ['Admin', 'Teacher'] },
   { to: '/teacher/groups', label: 'Guruhlar', roles: ['Admin', 'Teacher'] },

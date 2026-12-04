@@ -6,6 +6,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     plugins: [react()],
+    build: {
+      // Monaco Editor (~4 MB) alohida chunk: faqat kod muharriri ochilganda yuklanadi, asosiy JS ~380 KB.
+      chunkSizeWarningLimit: 4500,
+    },
     server: {
       port: 5173,
       proxy: {

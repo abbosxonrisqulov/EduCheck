@@ -16,6 +16,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
     public const string AdminEmail = "admin@test.local";
     public const string AdminPassword = "AdminPass123";
 
+    /// <summary>Testlarda vaqtni oldinga surish uchun (masalan, yuborishlar orasidagi minimal oraliq).</summary>
+    public MutableTimeProvider Clock { get; } = new();
+
     private readonly string _databaseName = $"educheck-tests-{Guid.NewGuid()}";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -33,6 +36,18 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<DbContextOptions<ApplicationDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<ApplicationDbContext>>();
             services.AddDbContext<ApplicationDbContext>(o => o.UseInMemoryDatabase(_databaseName));
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
         });
     }
+}
+
+/// <summary>Haqiqiy vaqt + sozlanadigan siljish.</summary>
+public sealed class MutableTimeProvider : TimeProvider
+{
+    public TimeSpan Offset { get; set; }
+
+    public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + Offset;
+
+    public void Advance(TimeSpan by) => Offset += by;
 }

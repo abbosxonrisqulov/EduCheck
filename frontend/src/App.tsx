@@ -7,6 +7,9 @@ import { LoginPage } from './pages/auth/LoginPage'
 import { RegisterPage } from './pages/auth/RegisterPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { MyAssignmentsPage } from './pages/student/MyAssignmentsPage'
+import { StudentAssignmentPage } from './pages/student/StudentAssignmentPage'
+import { SubmissionDetailsPage } from './pages/SubmissionDetailsPage'
 import { AssignmentEditPage } from './pages/teacher/AssignmentEditPage'
 import { AssignmentsPage } from './pages/teacher/AssignmentsPage'
 import { GroupDetailsPage } from './pages/teacher/GroupDetailsPage'
@@ -40,6 +43,13 @@ export default function App() {
                 <Route path="assignments/new" element={<AssignmentEditPage />} />
                 <Route path="assignments/:id" element={<AssignmentEditPage />} />
               </Route>
+
+              <Route path="student" element={<RequireAuth roles={['Student']} />}>
+                <Route path="assignments" element={<MyAssignmentsPage />} />
+                <Route path="assignments/:id" element={<StudentAssignmentPage />} />
+              </Route>
+
+              <Route path="submissions/:id" element={<SubmissionDetailsPage />} />
 
               <Route path="*" element={<NotFoundPage />} />
             </Route>

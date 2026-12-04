@@ -100,7 +100,7 @@ npm run dev
 |---|---|
 | Administrator | Foydalanuvchilar (yaratish, rol, bloklash), barcha fanlar, guruhlar va topshiriqlar |
 | O'qituvchi | O'z fanlari, guruhlari (kurator sifatida), topshiriqlar va test holatlari |
-| Talaba | Ro'yxatdan o'tadi; topshiriqlar kabineti 6-haftada |
+| Talaba | Guruhiga berilgan topshiriqlarni ko'radi, Monaco muharririda kod yozib yuboradi, urinishlar tarixini ko'radi |
 
 ## Muammolarni hal qilish
 
@@ -144,4 +144,5 @@ Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portn
 | 3 | Autentifikatsiya, JWT va rollar ✅ ([docs/api/auth.md](docs/api/auth.md)) |
 | 4 | Frontend asoslari (router, axios, login, layoutlar) va administrator/o'qituvchi interfeysi ✅ ([docs/architecture/frontend.md](docs/architecture/frontend.md)) |
 | 5 | Fanlar, guruhlar, topshiriqlar va test holatlari ✅ ([docs/api/teaching.md](docs/api/teaching.md)) |
-| 6–11 | Loyiha rejasi hujjatiga qarang |
+| 6 | Talaba kabineti, Monaco Editor va kod yuborish ✅ ([docs/api/submissions.md](docs/api/submissions.md)) |
+| 7–11 | Loyiha rejasi hujjatiga qarang |

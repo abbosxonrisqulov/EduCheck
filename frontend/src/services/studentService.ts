@@ -1,0 +1,23 @@
+import type {
+  StudentAssignment,
+  StudentAssignmentDetails,
+  SubmissionDetails,
+  SubmissionSummary,
+  TeacherSubmission,
+} from '../types/api'
+import { api } from './apiClient'
+
+export const studentService = {
+  listAssignments: () => api.get<StudentAssignment[]>('/student/assignments').then((r) => r.data),
+  getAssignment: (id: string) => api.get<StudentAssignmentDetails>(`/student/assignments/${id}`).then((r) => r.data),
+  listSubmissions: (id: string) =>
+    api.get<SubmissionSummary[]>(`/student/assignments/${id}/submissions`).then((r) => r.data),
+  submit: (id: string, sourceCode: string) =>
+    api.post<SubmissionSummary>(`/student/assignments/${id}/submissions`, { sourceCode }).then((r) => r.data),
+}
+
+export const submissionsService = {
+  get: (id: string) => api.get<SubmissionDetails>(`/submissions/${id}`).then((r) => r.data),
+  listForAssignment: (assignmentId: string) =>
+    api.get<TeacherSubmission[]>(`/assignments/${assignmentId}/submissions`).then((r) => r.data),
+}

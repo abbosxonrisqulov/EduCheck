@@ -147,3 +147,115 @@ export interface SaveTestCase {
   weight: number
   orderIndex: number | null
 }
+
+export type SubmissionStatus = 'Pending' | 'Running' | 'Completed' | 'Failed'
+export type TestResultStatus =
+  | 'Passed'
+  | 'WrongAnswer'
+  | 'TimeLimitExceeded'
+  | 'MemoryLimitExceeded'
+  | 'RuntimeError'
+  | 'CompilationError'
+  | 'InternalError'
+
+export interface StudentAssignment {
+  id: string
+  subjectId: string
+  subjectName: string
+  title: string
+  language: ProgrammingLanguage
+  difficulty: AssignmentDifficulty
+  status: AssignmentStatus
+  dueAtUtc: string
+  maxScore: number
+  maxAttempts: number
+  attemptsUsed: number
+  bestScore: number | null
+  lastSubmissionStatus: SubmissionStatus | null
+  lastSubmittedAtUtc: string | null
+}
+
+export interface SampleTest {
+  orderIndex: number
+  input: string
+  expectedOutput: string
+}
+
+export interface StudentAssignmentDetails {
+  assignment: StudentAssignment
+  description: string
+  timeLimitMs: number
+  memoryLimitKb: number
+  sampleTests: SampleTest[]
+  hiddenTestCount: number
+  canSubmit: boolean
+  cannotSubmitReason: string | null
+}
+
+export interface SubmissionSummary {
+  id: string
+  assignmentId: string
+  attemptNumber: number
+  language: ProgrammingLanguage
+  status: SubmissionStatus
+  submittedAtUtc: string
+  isLate: boolean
+  score: number | null
+  maxScore: number | null
+  passedTests: number | null
+  totalTests: number | null
+}
+
+export interface TeacherSubmission {
+  id: string
+  studentId: string
+  studentName: string
+  studentEmail: string
+  attemptNumber: number
+  status: SubmissionStatus
+  submittedAtUtc: string
+  isLate: boolean
+  score: number | null
+  passedTests: number | null
+  totalTests: number | null
+}
+
+export interface TestResult {
+  orderIndex: number
+  isHidden: boolean
+  status: TestResultStatus
+  executionTimeMs: number | null
+  memoryUsedKb: number | null
+  input: string | null
+  expectedOutput: string | null
+  actualOutput: string | null
+  errorOutput: string | null
+}
+
+export interface Grade {
+  autoScore: number
+  overrideScore: number | null
+  finalScore: number
+  maxScore: number
+  passedTests: number
+  totalTests: number
+  teacherComment: string | null
+  gradedAtUtc: string
+}
+
+export interface SubmissionDetails {
+  id: string
+  assignmentId: string
+  assignmentTitle: string
+  studentId: string
+  studentName: string
+  attemptNumber: number
+  language: ProgrammingLanguage
+  status: SubmissionStatus
+  submittedAtUtc: string
+  isLate: boolean
+  sourceCode: string
+  errorMessage: string | null
+  grade: Grade | null
+  results: TestResult[]
+}

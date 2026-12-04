@@ -8,6 +8,7 @@ import type { Assignment, AssignmentDifficulty, ProgrammingLanguage, SaveAssignm
 import { difficultyLabels, languageLabels, statusLabels, statusTone } from '../../types/labels'
 import { formatDateTime, fromLocalInput, toLocalInput } from '../../utils/format'
 import { hasErrors, maxLength, numberRange, required, validate, type Errors } from '../../utils/validation'
+import { AssignmentSubmissions } from './AssignmentSubmissions'
 import { TestCasesSection } from './TestCasesSection'
 
 type Form = {
@@ -328,7 +329,10 @@ function AssignmentEditor({ initial }: { initial: Assignment | null }) {
       </form>
 
       {assignment ? (
-        <TestCasesSection assignment={assignment} onChanged={refreshCounts} />
+        <>
+          <TestCasesSection assignment={assignment} onChanged={refreshCounts} />
+          {assignment.status !== 'Draft' && <AssignmentSubmissions assignmentId={assignment.id} />}
+        </>
       ) : (
         <p className="muted">Test holatlarini topshiriq yaratilgandan keyin qo‘shasiz.</p>
       )}

@@ -43,6 +43,7 @@ public static class AuthExtensions
         services.AddAuthorizationBuilder()
             .AddPolicy(Policies.AdminOnly, p => p.RequireRole(nameof(UserRole.Admin)))
             .AddPolicy(Policies.TeacherOrAdmin, p => p.RequireRole(nameof(UserRole.Teacher), nameof(UserRole.Admin)))
+            .AddPolicy(Policies.StudentOnly, p => p.RequireRole(nameof(UserRole.Student)))
             .AddPolicy(Policies.OwnerOrAdmin, p => p.RequireAuthenticatedUser().AddRequirements(new ResourceOwnerRequirement()));
         services.AddSingleton<IAuthorizationHandler, ResourceOwnerHandler>();
 

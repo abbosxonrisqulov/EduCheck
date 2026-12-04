@@ -185,3 +185,16 @@ textarea { resize: vertical; }
   .table td[data-label]::before { content: attr(data-label); display: block; font-size: .75rem; color: var(--muted); text-transform: uppercase; }
   .table__actions { text-align: left; }
 }
+
+/* --- talaba ish maydoni (6-hafta) --- */
+.workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.25rem; align-items: start; }
+.workspace .card { margin-bottom: 1.25rem; }
+.statement { white-space: pre-wrap; margin-bottom: 1rem; }
+.sample { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: .75rem; }
+.io--block { max-width: none; min-height: 2rem; }
+.io--error { background: #fef2f2; color: #991b1b; margin-top: .3rem; }
+.mt { margin-top: 1.25rem; }
+.code-editor { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+.deadline-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+.deadline-list li { display: flex; flex-direction: column; padding: .5rem 0; border-bottom: 1px solid var(--border); }
+@media (max-width: 1100px) { .workspace { grid-template-columns: 1fr; } }

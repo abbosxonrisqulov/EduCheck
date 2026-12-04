@@ -1,6 +1,7 @@
 using EduCheck.Application.DTOs.Assignments;
 using EduCheck.Application.DTOs.Groups;
 using EduCheck.Application.DTOs.Subjects;
+using EduCheck.Application.DTOs.Submissions;
 using EduCheck.Domain.Entities;
 using EduCheck.Domain.Enums;
 
@@ -78,6 +79,21 @@ public interface IAssignmentRepository
     void AddGroupLink(AssignmentGroup link);
     void AddTestCase(TestCase testCase);
     void RemoveTestCase(TestCase testCase);
+}
+
+public interface ISubmissionRepository
+{
+    /// <summary>Talabaga ko'rinadigan topshiriqlar: e'lon qilingan/yopilgan va talaba a'zo bo'lgan guruhga berilgan.</summary>
+    Task<IReadOnlyList<StudentAssignmentDto>> ListStudentAssignmentsAsync(Guid studentId, CancellationToken ct = default);
+    Task<StudentAssignmentDto?> GetStudentAssignmentAsync(Guid assignmentId, Guid studentId, CancellationToken ct = default);
+    Task<int> CountAttemptsAsync(Guid assignmentId, Guid studentId, CancellationToken ct = default);
+    Task<DateTime?> GetLastSubmittedAtAsync(Guid studentId, CancellationToken ct = default);
+    Task<IReadOnlyList<SubmissionSummaryDto>> ListForStudentAsync(Guid assignmentId, Guid studentId, CancellationToken ct = default);
+    Task<IReadOnlyList<TeacherSubmissionDto>> ListForAssignmentAsync(Guid assignmentId, CancellationToken ct = default);
+    /// <summary>Urinish: topshiriq (fan bilan), talaba, baho va oxirgi bajarish natijalari bilan.</summary>
+    Task<Submission?> GetWithDetailsAsync(Guid id, CancellationToken ct = default);
+    void Add(Submission submission);
+    void AddJob(ExecutionJob job);
 }
 
 /// <summary>Topshiriqlar filtri. <see cref="TeacherId"/> berilsa, faqat shu o'qituvchi fanlaridagi topshiriqlar.</summary>
