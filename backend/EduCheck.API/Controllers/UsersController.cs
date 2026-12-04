@@ -1,6 +1,8 @@
 using EduCheck.API.Authorization;
 using EduCheck.Application.DTOs.Users;
+using EduCheck.Application.Interfaces.Persistence;
 using EduCheck.Application.Services;
+using EduCheck.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,11 +14,23 @@ namespace EduCheck.API.Controllers;
 [Produces("application/json")]
 public sealed class UsersController(IUserService users, IAuthorizationService authorization) : ControllerBase
 {
-    /// <summary>Barcha foydalanuvchilar ro'yxati (faqat Admin).</summary>
+    /// <summary>Foydalanuvchilar ro'yxati (faqat Admin). Rol, holat va ism/email bo'yicha filtrlash mumkin.</summary>
     [HttpGet]
     [Authorize(Policy = Policies.AdminOnly)]
-    public Task<PagedResult<UserDto>> List([FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default) =>
-        users.ListAsync(page, pageSize, ct);
+    public Task<PagedResult<UserDto>> List(
+        [FromQuery] UserRole? role = null,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken ct = default) =>
+        users.ListAsync(new UserFilter(role, search, isActive), page, pageSize, ct);
+
+    /// <summary>Faol talabalarni qidirish (O'qituvchi yoki Admin): guruhga talaba qo'shish uchun.</summary>
+    [HttpGet("students")]
+    [Authorize(Policy = Policies.TeacherOrAdmin)]
+    public Task<IReadOnlyList<UserSummaryDto>> SearchStudents([FromQuery] string? search = null, [FromQuery] int limit = 20, CancellationToken ct = default) =>
+        users.SearchStudentsAsync(search, limit, ct);
 
     /// <summary>Foydalanuvchi ma'lumotlari: Admin hammasini, boshqalar faqat o'zini ko'radi.</summary>
     [HttpGet("{id:guid}")]
@@ -48,4 +62,10 @@ public sealed class UsersController(IUserService users, IAuthorizationService au
     [Authorize(Policy = Policies.AdminOnly)]
     public Task<UserDto> ChangeRole(Guid id, ChangeRoleRequest request, CancellationToken ct) =>
         users.ChangeRoleAsync(id, request.Role, User.GetRequiredUserId(), ct);
+
+    /// <summary>Hisobni bloklash yoki faollashtirish (faqat Admin). Bloklanganda barcha sessiyalar tugatiladi.</summary>
+    [HttpPut("{id:guid}/status")]
+    [Authorize(Policy = Policies.AdminOnly)]
+    public Task<UserDto> ChangeStatus(Guid id, ChangeStatusRequest request, CancellationToken ct) =>
+        users.SetActiveAsync(id, request.IsActive, User.GetRequiredUserId(), ct);
 }

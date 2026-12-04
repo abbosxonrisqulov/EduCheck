@@ -1,4 +1,8 @@
+using EduCheck.Application.DTOs.Assignments;
+using EduCheck.Application.DTOs.Groups;
+using EduCheck.Application.DTOs.Subjects;
 using EduCheck.Domain.Entities;
+using EduCheck.Domain.Enums;
 
 namespace EduCheck.Application.Interfaces.Persistence;
 
@@ -7,10 +11,14 @@ public interface IUserRepository
     Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default);
     Task<User?> GetByNormalizedEmailAsync(string normalizedEmail, CancellationToken ct = default);
     Task<bool> ExistsByNormalizedEmailAsync(string normalizedEmail, CancellationToken ct = default);
-    Task<IReadOnlyList<User>> ListAsync(int skip, int take, CancellationToken ct = default);
-    Task<int> CountAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<User>> ListAsync(UserFilter filter, int skip, int take, CancellationToken ct = default);
+    Task<int> CountAsync(UserFilter filter, CancellationToken ct = default);
+    Task<IReadOnlyList<User>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
     void Add(User user);
 }
+
+/// <summary>Foydalanuvchilar ro'yxati filtri: rol va ism/email bo'yicha qidiruv.</summary>
+public sealed record UserFilter(UserRole? Role = null, string? Search = null, bool? IsActive = null);
 
 public interface IRefreshTokenRepository
 {
@@ -24,6 +32,56 @@ public interface IActivityLogRepository
 {
     void Add(ActivityLog log);
 }
+
+public interface ISubjectRepository
+{
+    Task<Subject?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    Task<SubjectDto?> GetDtoAsync(Guid id, CancellationToken ct = default);
+    /// <summary><paramref name="teacherId"/> berilsa, faqat shu o'qituvchining fanlari.</summary>
+    Task<IReadOnlyList<SubjectDto>> ListAsync(Guid? teacherId, CancellationToken ct = default);
+    Task<bool> CodeExistsAsync(string code, Guid? exceptId, CancellationToken ct = default);
+    Task<bool> HasAssignmentsAsync(Guid id, CancellationToken ct = default);
+    void Add(Subject subject);
+    void Remove(Subject subject);
+}
+
+public interface IGroupRepository
+{
+    Task<Group?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    Task<GroupDto?> GetDtoAsync(Guid id, CancellationToken ct = default);
+    Task<IReadOnlyList<GroupDto>> ListAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<GroupMemberDto>> ListMembersAsync(Guid groupId, CancellationToken ct = default);
+    Task<IReadOnlyList<Guid>> GetMemberUserIdsAsync(Guid groupId, CancellationToken ct = default);
+    Task<GroupMember?> GetMemberAsync(Guid groupId, Guid userId, CancellationToken ct = default);
+    Task<bool> NameExistsAsync(string name, Guid? exceptId, CancellationToken ct = default);
+    /// <summary>Berilgan identifikatorlardan bazada mavjud bo'lganlarini qaytaradi.</summary>
+    Task<IReadOnlyList<Guid>> GetExistingIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
+    void Add(Group group);
+    void Remove(Group group);
+    void AddMember(GroupMember member);
+    void RemoveMember(GroupMember member);
+}
+
+public interface IAssignmentRepository
+{
+    /// <summary>Topshiriq fan va guruh bog'lanishlari bilan (o'zgartirish uchun kuzatiladi).</summary>
+    Task<Assignment?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    Task<AssignmentDto?> GetDtoAsync(Guid id, CancellationToken ct = default);
+    Task<IReadOnlyList<AssignmentDto>> ListAsync(AssignmentFilter filter, CancellationToken ct = default);
+    Task<bool> HasSubmissionsAsync(Guid id, CancellationToken ct = default);
+    Task<IReadOnlyList<TestCase>> ListTestCasesAsync(Guid assignmentId, CancellationToken ct = default);
+    Task<TestCase?> GetTestCaseAsync(Guid assignmentId, Guid testCaseId, CancellationToken ct = default);
+    Task<int> CountTestCasesAsync(Guid assignmentId, CancellationToken ct = default);
+    void Add(Assignment assignment);
+    void Remove(Assignment assignment);
+    /// <summary>Yangi guruh bog'lanishini qo'shadi (Id oldindan berilgani uchun EF uni yangi deb bilishi shart).</summary>
+    void AddGroupLink(AssignmentGroup link);
+    void AddTestCase(TestCase testCase);
+    void RemoveTestCase(TestCase testCase);
+}
+
+/// <summary>Topshiriqlar filtri. <see cref="TeacherId"/> berilsa, faqat shu o'qituvchi fanlaridagi topshiriqlar.</summary>
+public sealed record AssignmentFilter(Guid? TeacherId = null, Guid? SubjectId = null, AssignmentStatus? Status = null);
 
 /// <summary>Bir nechta repozitoriydagi o'zgarishlarni bitta tranzaksiyada saqlaydi.</summary>
 public interface IUnitOfWork

@@ -94,7 +94,13 @@ npm install
 npm run dev
 ```
 
-<http://localhost:5173> sahifasi backend holatini ko'rsatadi (`/api` so'rovlari Vite proxy orqali backendga boradi).
+<http://localhost:5173> ni oching va `admin@educheck.local` bilan kiring (`/api` so'rovlari Vite proxy orqali backendga boradi).
+
+| Rol | Nima qila oladi |
+|---|---|
+| Administrator | Foydalanuvchilar (yaratish, rol, bloklash), barcha fanlar, guruhlar va topshiriqlar |
+| O'qituvchi | O'z fanlari, guruhlari (kurator sifatida), topshiriqlar va test holatlari |
+| Talaba | Ro'yxatdan o'tadi; topshiriqlar kabineti 6-haftada |
 
 ## Muammolarni hal qilish
 
@@ -136,4 +142,6 @@ Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portn
 | 1 | Talablar, texnik muhit, Git va loyiha skeleti ✅ |
 | 2 | Clean Architecture, ER-diagramma, PostgreSQL va EF Core migratsiyalari ✅ ([docs/database](docs/database/README.md)) |
 | 3 | Autentifikatsiya, JWT va rollar ✅ ([docs/api/auth.md](docs/api/auth.md)) |
-| 4–11 | Loyiha rejasi hujjatiga qarang |
+| 4 | Frontend asoslari (router, axios, login, layoutlar) va administrator/o'qituvchi interfeysi ✅ ([docs/architecture/frontend.md](docs/architecture/frontend.md)) |
+| 5 | Fanlar, guruhlar, topshiriqlar va test holatlari ✅ ([docs/api/teaching.md](docs/api/teaching.md)) |
+| 6–11 | Loyiha rejasi hujjatiga qarang |

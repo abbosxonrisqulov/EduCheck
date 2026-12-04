@@ -34,6 +34,7 @@ public sealed class GlobalExceptionMiddleware(
                 NotFoundException => (HttpStatusCode.NotFound, "Topilmadi"),
                 ForbiddenException => (HttpStatusCode.Forbidden, "Ruxsat yo'q"),
                 ConcurrencyConflictException => (HttpStatusCode.Conflict, "Ziddiyat"),
+                ValidationFailedException => (HttpStatusCode.BadRequest, "Noto'g'ri so'rov"),
                 ArgumentException => (HttpStatusCode.BadRequest, "Noto'g'ri so'rov"),
                 KeyNotFoundException => (HttpStatusCode.NotFound, "Topilmadi"),
                 UnauthorizedAccessException => (HttpStatusCode.Forbidden, "Ruxsat yo'q"),
@@ -42,7 +43,7 @@ public sealed class GlobalExceptionMiddleware(
 
             // Kutilgan (biznes) xatolar foydalanuvchiga tushunarli xabar bilan qaytariladi va ogohlantirish sifatida loglanadi.
             var isExpected = ex is AuthenticationFailedException or ConflictException or NotFoundException
-                or ForbiddenException or ConcurrencyConflictException;
+                or ForbiddenException or ConcurrencyConflictException or ValidationFailedException;
             if (isExpected)
             {
                 logger.LogWarning("{Method} {Path}: {Message}", context.Request.Method, context.Request.Path, ex.Message);

@@ -11,6 +11,9 @@ public static class DependencyInjection
         services.AddScoped<IHealthService, HealthService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<ISubjectService, SubjectService>();
+        services.AddScoped<IGroupService, GroupService>();
+        services.AddScoped<IAssignmentService, AssignmentService>();
         services.AddSingleton(TimeProvider.System);
         return services;
     }

@@ -31,4 +31,9 @@ public sealed record CreateUserRequest(
 public sealed record ChangeRoleRequest(
     [Required, EnumDataType(typeof(UserRole))] UserRole Role);
 
+public sealed record ChangeStatusRequest(bool IsActive);
+
+/// <summary>O'qituvchi guruhga talaba qo'shishda ishlatadigan qisqa ma'lumot.</summary>
+public sealed record UserSummaryDto(Guid Id, string Email, string FirstName, string LastName);
+
 public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Total, int Page, int PageSize);

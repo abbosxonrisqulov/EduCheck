@@ -1,4 +1,5 @@
 using EduCheck.Domain.Entities;
+using EduCheck.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -14,6 +15,7 @@ public sealed class AssignmentConfiguration : IEntityTypeConfiguration<Assignmen
         builder.Property(a => a.Description).IsRequired();
         builder.Property(a => a.Language).HasConversion<string>().HasMaxLength(32);
         builder.Property(a => a.Status).HasConversion<string>().HasMaxLength(32);
+        builder.Property(a => a.Difficulty).HasConversion<string>().HasMaxLength(16).HasDefaultValue(AssignmentDifficulty.Medium);
         builder.Property(a => a.MaxScore).HasPrecision(6, 2);
         builder.HasIndex(a => new { a.SubjectId, a.Status });
         builder.HasIndex(a => a.DueAtUtc);
