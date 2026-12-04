@@ -1,3 +1,4 @@
+using EduCheck.Application.Ai;
 using EduCheck.Application.Grading;
 using EduCheck.Application.Interfaces;
 using EduCheck.Application.Services;
@@ -18,6 +19,9 @@ public static class DependencyInjection
         services.AddScoped<ISubmissionService, SubmissionService>();
         services.AddScoped<IGradingService, GradingService>();
         services.AddScoped<IGradingNotifier, NotificationGradingNotifier>();
+        services.AddScoped<IAiFeedbackService, AiFeedbackService>();
+        services.AddScoped<IAiFeedbackProcessor, AiFeedbackProcessor>();
+        services.AddScoped<IDeadlineReminderService, DeadlineReminderService>();
         services.AddSingleton(TimeProvider.System);
         return services;
     }

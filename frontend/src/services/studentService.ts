@@ -1,10 +1,13 @@
 import type {
+  AiFeedback,
+  AiFeedbackList,
   RunResult,
   StudentAssignment,
   StudentAssignmentDetails,
   SubmissionDetails,
   SubmissionSummary,
   TeacherSubmission,
+  UiLanguage,
 } from '../types/api'
 import { api } from './apiClient'
 
@@ -26,4 +29,7 @@ export const submissionsService = {
   regrade: (id: string) => api.post<SubmissionDetails>(`/submissions/${id}/regrade`).then((r) => r.data),
   listForAssignment: (assignmentId: string) =>
     api.get<TeacherSubmission[]>(`/assignments/${assignmentId}/submissions`).then((r) => r.data),
+  listAiFeedback: (id: string) => api.get<AiFeedbackList>(`/submissions/${id}/ai-feedback`).then((r) => r.data),
+  requestAiFeedback: (id: string, language: UiLanguage) =>
+    api.post<AiFeedback>(`/submissions/${id}/ai-feedback`, { language }).then((r) => r.data),
 }

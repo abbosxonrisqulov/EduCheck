@@ -33,6 +33,7 @@ public sealed class AssignmentService(
     ISubjectRepository subjects,
     IGroupRepository groups,
     IActivityLogRepository activityLogs,
+    INotificationRepository notifications,
     IUnitOfWork unitOfWork,
     TimeProvider time) : IAssignmentService
 {
@@ -160,9 +161,32 @@ public sealed class AssignmentService(
 
         assignment.Publish(Now);
         Log("assignment.published", assignment.Id, actor);
+        await NotifyPublishedAsync(assignment, ct);
         await unitOfWork.SaveChangesAsync(ct);
 
         return (await assignments.GetDtoAsync(id, ct))!;
+    }
+
+    /// <summary>Biriktirilgan guruhlardagi talabalarga "yangi topshiriq" bildirishnomasi (e'lon bilan bir tranzaksiyada).</summary>
+    private async Task NotifyPublishedAsync(Assignment assignment, CancellationToken ct)
+    {
+        var studentIds = new HashSet<Guid>();
+        foreach (var link in assignment.AssignmentGroups)
+        {
+            studentIds.UnionWith(await groups.GetMemberUserIdsAsync(link.GroupId, ct));
+        }
+
+        foreach (var studentId in studentIds)
+        {
+            notifications.Add(new Notification
+            {
+                UserId = studentId,
+                Type = NotificationType.AssignmentPublished,
+                Title = "Yangi topshiriq",
+                Message = $"\"{assignment.Title}\" e'lon qilindi. Muddat: {assignment.DueAtUtc:yyyy-MM-dd HH:mm} (UTC).",
+                Link = $"/student/assignments/{assignment.Id}"
+            });
+        }
     }
 
     public async Task<AssignmentDto> CloseAsync(Guid id, Actor actor, CancellationToken ct = default)

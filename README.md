@@ -149,4 +149,5 @@ Docker'dagi PostgreSQL kompyuterdagi **5433** portda ochiladi: odatiy 5432 portn
 | 5 | Fanlar, guruhlar, topshiriqlar va test holatlari ✅ ([docs/api/teaching.md](docs/api/teaching.md)) |
 | 6 | Talaba kabineti, Monaco Editor va kod yuborish ✅ ([docs/api/submissions.md](docs/api/submissions.md)) |
 | 7 | Judge0 integratsiyasi va avtomatik baholash ✅ ([docs/architecture/judge0.md](docs/architecture/judge0.md)) |
-| 8–11 | Loyiha rejasi hujjatiga qarang |
+| 8 | AI yordamchi (OpenAI / Gemini / mahalliy model) va fon vazifalari ✅ ([docs/architecture/ai-assistant.md](docs/architecture/ai-assistant.md)) |
+| 9–11 | Loyiha rejasi hujjatiga qarang |

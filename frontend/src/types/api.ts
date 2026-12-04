@@ -270,3 +270,27 @@ export interface RunResult {
   timeMs: number | null
   memoryKb: number | null
 }
+
+export type AiFeedbackStatus = 'Pending' | 'Running' | 'Ready' | 'Failed'
+export type UiLanguage = 'uz' | 'ru' | 'en'
+
+export interface AiFeedback {
+  id: string
+  status: AiFeedbackStatus
+  provider: string
+  model: string
+  language: UiLanguage
+  explanation: string | null
+  suggestions: string[]
+  errorMessage: string | null
+  createdAtUtc: string
+  completedAtUtc: string | null
+}
+
+export interface AiFeedbackList {
+  enabled: boolean
+  canRequest: boolean
+  cannotRequestReason: string | null
+  remainingToday: number
+  items: AiFeedback[]
+}

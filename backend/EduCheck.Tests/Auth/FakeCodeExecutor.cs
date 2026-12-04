@@ -4,7 +4,7 @@ namespace EduCheck.Tests.Auth;
 
 /// <summary>
 /// Judge0 o'rniga oddiy "til": manba kodi buyruq nomi.
-/// sum → kirishdagi sonlar yig'indisi; wrong → "0"; compile-error; runtime-error; tle; internal; down (servis ishlamaydi).
+/// sum → kirishdagi sonlar yig'indisi; wrong → "0"; compile-error; runtime-error; tle; internal; echo (kirishni chiqaradi); down (servis ishlamaydi).
 /// </summary>
 public sealed class FakeCodeExecutor : ICodeExecutor
 {
@@ -22,6 +22,8 @@ public sealed class FakeCodeExecutor : ICodeExecutor
             "runtime-error" => new ExecutionOutcome(ExecutionOutcomeKind.RuntimeError, null, "ZeroDivisionError", null, 5, 1000),
             "tle" => new ExecutionOutcome(ExecutionOutcomeKind.TimeLimitExceeded, null, null, null, request.TimeLimitMs, 1000),
             "internal" => new ExecutionOutcome(ExecutionOutcomeKind.InternalError, null, "box error", null, null, null),
+            // Kirishni stdout/stderr'ga chiqaradi: yashirin test ma'lumotini "o'g'irlash" urinishi.
+            "echo" => new ExecutionOutcome(ExecutionOutcomeKind.RuntimeError, request.Stdin, "leak:" + request.Stdin, null, 5, 1000),
             "down" => throw new CodeExecutorUnavailableException("connection refused"),
             _ => Finished(string.Empty)
         };

@@ -1,3 +1,4 @@
+using EduCheck.Application.Interfaces.Ai;
 using EduCheck.Application.Interfaces.Execution;
 using EduCheck.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -23,6 +24,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
     /// <summary>Judge0 o'rniga soxta bajaruvchi (Docker'siz testlar uchun).</summary>
     public FakeCodeExecutor Executor { get; } = new();
 
+    /// <summary>Haqiqiy AI provayder o'rniga soxta yordamchi.</summary>
+    public FakeAiAssistant Ai { get; } = new();
+
     private readonly string _databaseName = $"educheck-tests-{Guid.NewGuid()}";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -36,6 +40,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("RateLimiting:AuthPermitPerMinute", "1000");
         builder.UseSetting("RateLimiting:RunPermitPerMinute", "1000");
         builder.UseSetting("Execution:WorkerEnabled", "false");
+        builder.UseSetting("AiWorker:WorkerEnabled", "false");
+        builder.UseSetting("Reminders:Enabled", "false");
+        builder.UseSetting("Ai:MaxRequestsPerSubmission", "2");
 
         builder.ConfigureServices(services =>
         {
@@ -44,6 +51,8 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             services.AddDbContext<ApplicationDbContext>(o => o.UseInMemoryDatabase(_databaseName));
             services.RemoveAll<ICodeExecutor>();
             services.AddSingleton<ICodeExecutor>(Executor);
+            services.RemoveAll<IAiAssistant>();
+            services.AddSingleton<IAiAssistant>(Ai);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
         });

@@ -36,12 +36,24 @@ Birinchi urinishdan keyin topshiriq testlari qulflanadi (o'qituvchi o'zgartira o
 Javobda kod, holat, baho va test natijalari bor. **Talabaga yashirin testlarning kirish, kutilgan va haqiqiy chiqishi
 qaytarilmaydi** (`null`), faqat holati (o'tdi/o'tmadi) va vaqti.
 
+## AI tushuntirishi (8-hafta)
+
+| Metod | Yo'l | Kim |
+|---|---|---|
+| GET | `/api/v1/submissions/{id}/ai-feedback` | Urinish egasi, fan o'qituvchisi, Admin |
+| POST | `/api/v1/submissions/{id}/ai-feedback` | Xuddi shular. Body: `{ "language": "uz" \| "ru" \| "en" }`, javob **202** |
+
+GET javobi: `enabled`, `canRequest`, `cannotRequestReason`, `remainingToday`, `items[]` (`status`: Pending, Running,
+Ready, Failed; `explanation`, `suggestions[]`). So'rov faqat tekshirilgan (`Completed`) urinish uchun qabul qilinadi;
+oldingi so'rov tayyorlanayotgan bo'lsa yoki limit tugagan bo'lsa **409**, AI sozlanmagan bo'lsa **503**.
+Batafsil: [ai-assistant.md](../architecture/ai-assistant.md).
+
 ## Frontend
 
 - `/student/assignments` — topshiriqlar kartochkalari (faol / hammasi).
 - `/student/assignments/:id` — chapda shart va namunaviy testlar, o'ngda **Monaco Editor** (VS Code muharriri).
   Yozilgan kod brauzerda qoralama sifatida saqlanadi. Urinish tekshirilayotganda ro'yxat har 3 soniyada yangilanadi.
-- `/submissions/:id` — urinish tafsilotlari (talaba va o'qituvchi uchun umumiy sahifa).
+- `/submissions/:id` — urinish tafsilotlari (talaba va o'qituvchi uchun umumiy sahifa) va "AI yordamchi" paneli.
 - O'qituvchining topshiriq sahifasida "Urinishlar" bo'limi.
 
 Monaco CDN'dan emas, loyihaning o'zidan yuklanadi (internetsiz ishlaydi) va alohida chunk sifatida faqat muharrir

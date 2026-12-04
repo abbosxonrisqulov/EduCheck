@@ -18,7 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace EduCheck.Tests.Teaching;
 
 /// <summary>6-hafta: talaba kabineti va yechim yuborish.</summary>
-public sealed class StudentSubmissionTests(AuthApiFactory factory) : IClassFixture<AuthApiFactory>
+public sealed partial class StudentSubmissionTests(AuthApiFactory factory) : IClassFixture<AuthApiFactory>
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -299,6 +299,7 @@ public sealed class StudentSubmissionTests(AuthApiFactory factory) : IClassFixtu
     public async Task SandboxDown_RetriesThenFails_AndTeacherCanRegrade()
     {
         var s = await SetupAsync();
+        await ProcessQueueAsync(); // boshqa testlardan qolgan vazifalar navbatni band qilmasin
         var submission = await SubmitInPastAsync(s, "down");
 
         for (var i = 0; i < GradingService.MaxRetries; i++)

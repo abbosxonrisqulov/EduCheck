@@ -8,6 +8,7 @@ import { usePolling } from '../hooks/usePolling'
 import { submissionsService } from '../services/studentService'
 import { languageLabels, monacoLanguage, submissionStatusLabels, submissionStatusTone, testResultLabels } from '../types/labels'
 import { formatDateTime } from '../utils/format'
+import { AiFeedbackPanel } from './AiFeedbackPanel'
 import { TeacherGradePanel } from './TeacherGradePanel'
 
 /** Bitta urinish: talaba o'zinikini, o'qituvchi o'z fanidagilarni ko'radi. */
@@ -122,6 +123,8 @@ export function SubmissionDetailsPage() {
           </div>
         </section>
       )}
+
+      {s.status === 'Completed' && <AiFeedbackPanel submissionId={s.id} submissionStatus={s.status} />}
 
       <section className="card">
         <h2>Yuborilgan kod</h2>

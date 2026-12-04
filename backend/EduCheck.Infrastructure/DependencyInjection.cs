@@ -1,7 +1,10 @@
+using EduCheck.Application.Ai;
+using EduCheck.Application.Interfaces.Ai;
 using EduCheck.Application.Interfaces.Auth;
 using EduCheck.Application.Interfaces.Persistence;
 using EduCheck.Application.Interfaces.Execution;
 using EduCheck.Infrastructure.BackgroundJobs;
+using EduCheck.Infrastructure.ExternalServices.Ai;
 using EduCheck.Infrastructure.ExternalServices.Judge0;
 using EduCheck.Infrastructure.HealthChecks;
 using EduCheck.Infrastructure.Identity;
@@ -51,6 +54,7 @@ public static class DependencyInjection
         services.AddScoped<ISubmissionRepository, SubmissionRepository>();
         services.AddScoped<IExecutionJobRepository, ExecutionJobRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IAiFeedbackRepository, AiFeedbackRepository>();
 
         // Kod bajarish: Judge0 (sozlangan bo'lsa) va fon ishlovchisi.
         services.Configure<ExecutionWorkerOptions>(configuration.GetSection(ExecutionWorkerOptions.SectionName));
@@ -74,6 +78,29 @@ public static class DependencyInjection
         }
 
         services.AddHostedService<ExecutionWorker>();
+
+        // AI yordamchi: provayder sozlanmagan bo'lsa o'chiq adapter.
+        var aiSection = configuration.GetSection(AiProviderOptions.SectionName);
+        services.Configure<AiProviderOptions>(aiSection);
+        services.Configure<AiFeedbackOptions>(aiSection);
+        services.Configure<AiWorkerOptions>(configuration.GetSection(AiWorkerOptions.SectionName));
+        if (aiSection.Get<AiProviderOptions>() is { IsConfigured: true } ai)
+        {
+            services.AddHttpClient<IAiAssistant, OpenAiCompatibleAssistant>(client =>
+            {
+                client.BaseAddress = new Uri(ai.EffectiveBaseUrl.TrimEnd('/') + "/");
+                client.Timeout = TimeSpan.FromSeconds(ai.TimeoutSeconds);
+            });
+        }
+        else
+        {
+            services.AddSingleton<IAiAssistant, DisabledAiAssistant>();
+        }
+
+        services.AddHostedService<AiFeedbackWorker>();
+
+        services.Configure<ReminderWorkerOptions>(configuration.GetSection(ReminderWorkerOptions.SectionName));
+        services.AddHostedService<ReminderWorker>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddOptions<JwtOptions>()

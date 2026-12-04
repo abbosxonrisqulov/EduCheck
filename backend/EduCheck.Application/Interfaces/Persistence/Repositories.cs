@@ -111,6 +111,28 @@ public interface IExecutionJobRepository
 public interface INotificationRepository
 {
     void Add(Notification notification);
+
+    /// <summary>
+    /// Muddati [fromUtc; toUtc] oralig'ida tugaydigan e'lon qilingan topshiriqlar bo'yicha hali yechim yubormagan
+    /// va eslatma olmagan talabalar.
+    /// </summary>
+    Task<IReadOnlyList<DeadlineReminderCandidate>> ListDeadlineReminderCandidatesAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct = default);
+}
+
+public sealed record DeadlineReminderCandidate(Guid StudentId, Guid AssignmentId, string AssignmentTitle, DateTime DueAtUtc);
+
+public interface IAiFeedbackRepository
+{
+    Task<IReadOnlyList<AiFeedback>> ListForSubmissionAsync(Guid submissionId, CancellationToken ct = default);
+    Task<int> CountForSubmissionAsync(Guid submissionId, CancellationToken ct = default);
+    /// <summary>Foydalanuvchining berilgan vaqtdan beri yuborgan so'rovlari (muvaffaqiyatsizlari ham hisoblanadi).</summary>
+    Task<int> CountRequestedSinceAsync(Guid userId, DateTime sinceUtc, CancellationToken ct = default);
+    /// <summary>Navbatdagi eng eski so'rovni atomik ravishda "Running" holatiga o'tkazadi.</summary>
+    Task<Guid?> ClaimNextAsync(DateTime nowUtc, CancellationToken ct = default);
+    /// <summary>So'rov: urinish, topshiriq va urinishning oxirgi bajarish natijalari (testlar bilan).</summary>
+    Task<AiFeedback?> GetForProcessingAsync(Guid id, CancellationToken ct = default);
+    Task<int> RequeueStaleAsync(DateTime startedBeforeUtc, CancellationToken ct = default);
+    void Add(AiFeedback feedback);
 }
 
 /// <summary>Topshiriqlar filtri. <see cref="TeacherId"/> berilsa, faqat shu o'qituvchi fanlaridagi topshiriqlar.</summary>
