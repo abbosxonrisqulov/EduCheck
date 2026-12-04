@@ -394,3 +394,15 @@ export interface StudentStatistics {
 }
 
 export type ReportFormat = 'xlsx' | 'pdf'
+
+export interface AuditLog {
+  id: string
+  createdAtUtc: string
+  userId: string | null
+  userEmail: string | null
+  action: string
+  entityName: string | null
+  entityId: string | null
+  details: string | null
+  ipAddress: string | null
+}

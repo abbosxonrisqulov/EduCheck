@@ -1,4 +1,5 @@
 using EduCheck.Application.DTOs.Assignments;
+using EduCheck.Application.DTOs.Audit;
 using EduCheck.Application.DTOs.Groups;
 using EduCheck.Application.DTOs.Notifications;
 using EduCheck.Application.DTOs.Statistics;
@@ -34,6 +35,8 @@ public interface IRefreshTokenRepository
 public interface IActivityLogRepository
 {
     void Add(ActivityLog log);
+    Task<IReadOnlyList<AuditLogDto>> ListAsync(AuditLogFilter filter, int skip, int take, CancellationToken ct = default);
+    Task<int> CountAsync(AuditLogFilter filter, CancellationToken ct = default);
 }
 
 public interface ISubjectRepository

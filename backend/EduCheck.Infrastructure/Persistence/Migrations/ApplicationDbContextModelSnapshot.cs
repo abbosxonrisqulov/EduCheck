@@ -73,6 +73,12 @@ namespace EduCheck.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_activity_logs");
 
+                    b.HasIndex("CreatedAtUtc")
+                        .HasDatabaseName("ix_activity_logs_created_at_utc");
+
+                    b.HasIndex("Action", "CreatedAtUtc")
+                        .HasDatabaseName("ix_activity_logs_action_created_at_utc");
+
                     b.HasIndex("EntityName", "EntityId")
                         .HasDatabaseName("ix_activity_logs_entity_name_entity_id");
 

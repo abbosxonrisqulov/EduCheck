@@ -23,6 +23,7 @@ const navItems: NavItem[] = [
   { to: '/teacher/groups', label: 'groups', roles: ['Admin', 'Teacher'] },
   { to: '/teacher/assignments', label: 'assignments', roles: ['Admin', 'Teacher'] },
   { to: '/teacher/statistics', label: 'statistics', roles: ['Admin', 'Teacher'] },
+  { to: '/admin/audit', label: 'audit', roles: ['Admin'] },
   { to: '/notifications', label: 'notifications', roles: ['Admin', 'Teacher', 'Student'] },
 ]
 

@@ -16,6 +16,7 @@ import { GroupDetailsPage } from './pages/teacher/GroupDetailsPage'
 import { GroupsPage } from './pages/teacher/GroupsPage'
 import { SubjectsPage } from './pages/teacher/SubjectsPage'
 import { AuthProvider } from './store/AuthProvider'
+import { AuditLogPage } from './pages/admin/AuditLogPage'
 import { NotificationsPage } from './pages/common/NotificationsPage'
 import { StudentResultsPage } from './pages/statistics/StudentResultsPage'
 import { TeacherStatisticsPage } from './pages/statistics/TeacherStatisticsPage'
@@ -36,6 +37,7 @@ export default function App() {
 
               <Route path="admin" element={<RequireAuth roles={['Admin']} />}>
                 <Route path="users" element={<UsersPage />} />
+                <Route path="audit" element={<AuditLogPage />} />
               </Route>
 
               <Route path="teacher" element={<RequireAuth roles={['Admin', 'Teacher']} />}>

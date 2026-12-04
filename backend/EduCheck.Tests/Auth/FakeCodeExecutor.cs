@@ -20,6 +20,7 @@ public sealed class FakeCodeExecutor : ICodeExecutor
             "wrong" => Finished("0\n"),
             "compile-error" => new ExecutionOutcome(ExecutionOutcomeKind.CompilationError, null, null, "SyntaxError: invalid syntax", null, null),
             "runtime-error" => new ExecutionOutcome(ExecutionOutcomeKind.RuntimeError, null, "ZeroDivisionError", null, 5, 1000),
+            "mle" => new ExecutionOutcome(ExecutionOutcomeKind.MemoryLimitExceeded, null, null, null, 5, request.MemoryLimitKb),
             "tle" => new ExecutionOutcome(ExecutionOutcomeKind.TimeLimitExceeded, null, null, null, request.TimeLimitMs, 1000),
             "internal" => new ExecutionOutcome(ExecutionOutcomeKind.InternalError, null, "box error", null, null, null),
             // Kirishni stdout/stderr'ga chiqaradi: yashirin test ma'lumotini "o'g'irlash" urinishi.

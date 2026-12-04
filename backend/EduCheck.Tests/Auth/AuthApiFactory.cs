@@ -14,7 +14,7 @@ namespace EduCheck.Tests.Auth;
 /// <summary>
 /// Haqiqiy API, lekin PostgreSQL o'rniga xotiradagi (InMemory) baza. Shu sababli testlar Docker'siz ishlaydi.
 /// </summary>
-public sealed class AuthApiFactory : WebApplicationFactory<Program>
+public class AuthApiFactory : WebApplicationFactory<Program>
 {
     public const string AdminEmail = "admin@test.local";
     public const string AdminPassword = "AdminPass123";
@@ -27,6 +27,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
 
     /// <summary>Haqiqiy AI provayder o'rniga soxta yordamchi.</summary>
     public FakeAiAssistant Ai { get; } = new();
+
+    /// <summary>Voris fabrikalar sozlamalarni almashtirishi uchun (masalan, past rate limit).</summary>
+    protected virtual IEnumerable<(string Key, string Value)> ExtraSettings => [];
 
     private readonly string _databaseName = $"educheck-tests-{Guid.NewGuid()}";
 
@@ -44,6 +47,11 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("AiWorker:WorkerEnabled", "false");
         builder.UseSetting("Reminders:Enabled", "false");
         builder.UseSetting("Ai:MaxRequestsPerSubmission", "2");
+        builder.UseSetting("RateLimiting:GlobalPermitPerMinute", "100000");
+        foreach (var (key, value) in ExtraSettings)
+        {
+            builder.UseSetting(key, value);
+        }
 
         builder.ConfigureServices(services =>
         {

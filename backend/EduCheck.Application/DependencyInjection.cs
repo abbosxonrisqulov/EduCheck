@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<IDeadlineReminderService, DeadlineReminderService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IStatisticsService, StatisticsService>();
+        services.AddScoped<IAuditService, AuditService>();
         services.AddSingleton(TimeProvider.System);
         return services;
     }

@@ -1,4 +1,6 @@
 using EduCheck.API.Authorization;
+using EduCheck.API.Security;
+using Microsoft.Extensions.Caching.Memory;
 using EduCheck.Application.DTOs.Users;
 using EduCheck.Application.Interfaces.Persistence;
 using EduCheck.Application.Services;
@@ -66,6 +68,10 @@ public sealed class UsersController(IUserService users, IAuthorizationService au
     /// <summary>Hisobni bloklash yoki faollashtirish (faqat Admin). Bloklanganda barcha sessiyalar tugatiladi.</summary>
     [HttpPut("{id:guid}/status")]
     [Authorize(Policy = Policies.AdminOnly)]
-    public Task<UserDto> ChangeStatus(Guid id, ChangeStatusRequest request, CancellationToken ct) =>
-        users.SetActiveAsync(id, request.IsActive, User.GetRequiredUserId(), ct);
+    public async Task<UserDto> ChangeStatus(Guid id, ChangeStatusRequest request, [FromServices] IMemoryCache cache, CancellationToken ct)
+    {
+        var result = await users.SetActiveAsync(id, request.IsActive, User.GetRequiredUserId(), ct);
+        ActiveUserValidator.Invalidate(cache, id); // bloklash darhol kuchga kiradi
+        return result;
+    }
 }
