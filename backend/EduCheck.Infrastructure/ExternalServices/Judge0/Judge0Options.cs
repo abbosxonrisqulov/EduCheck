@@ -37,6 +37,14 @@ public sealed class ExecutionWorkerOptions
 {
     public const string SectionName = "Execution";
 
+    /// <summary>
+    /// Kod bajaruvchi: "Judge0" (standart, production) yoki "Docker" (development: Judge0 ishlamaydigan
+    /// cgroup v2 muhitlar, masalan yangi Docker Desktop/WSL2 uchun; "DockerExecutor" bo'limiga qarang).
+    /// </summary>
+    public string Provider { get; set; } = "Judge0";
+
+    public bool UsesDocker => string.Equals(Provider?.Trim(), "Docker", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Fon ishlovchisi yoqilganmi (testlarda o'chiriladi).</summary>
     public bool WorkerEnabled { get; set; } = true;
 

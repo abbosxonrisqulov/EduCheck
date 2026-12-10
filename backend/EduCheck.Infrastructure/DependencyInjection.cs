@@ -9,6 +9,7 @@ using EduCheck.Infrastructure.BackgroundJobs;
 using EduCheck.Infrastructure.Caching;
 using EduCheck.Infrastructure.Reports;
 using EduCheck.Infrastructure.ExternalServices.Ai;
+using EduCheck.Infrastructure.ExternalServices.Docker;
 using EduCheck.Infrastructure.ExternalServices.Judge0;
 using EduCheck.Infrastructure.HealthChecks;
 using EduCheck.Infrastructure.Identity;
@@ -71,11 +72,17 @@ public static class DependencyInjection
         services.AddSingleton<IOverviewCache, DistributedOverviewCache>();
         services.AddSingleton<IReportExporter, ReportExporter>();
 
-        // Kod bajarish: Judge0 (sozlangan bo'lsa) va fon ishlovchisi.
-        services.Configure<ExecutionWorkerOptions>(configuration.GetSection(ExecutionWorkerOptions.SectionName));
+        // Kod bajarish: Execution:Provider = Judge0 (sozlangan bo'lsa) yoki Docker (development), va fon ishlovchisi.
+        var executionSection = configuration.GetSection(ExecutionWorkerOptions.SectionName);
+        services.Configure<ExecutionWorkerOptions>(executionSection);
+        services.Configure<DockerExecutorOptions>(configuration.GetSection(DockerExecutorOptions.SectionName));
         var judge0Section = configuration.GetSection(Judge0Options.SectionName);
         services.Configure<Judge0Options>(judge0Section);
-        if (judge0Section.Get<Judge0Options>() is { IsConfigured: true } judge0)
+        if (executionSection.Get<ExecutionWorkerOptions>() is { UsesDocker: true })
+        {
+            services.AddSingleton<ICodeExecutor, DockerCodeExecutor>();
+        }
+        else if (judge0Section.Get<Judge0Options>() is { IsConfigured: true } judge0)
         {
             services.AddHttpClient<ICodeExecutor, Judge0CodeExecutor>(client =>
             {

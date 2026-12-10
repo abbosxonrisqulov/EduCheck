@@ -8,6 +8,8 @@
 #   [wsl2]
 #   kernelCommandLine = cgroup_no_v1=none systemd.unified_cgroup_hierarchy=0
 # yozing va `wsl --shutdown` qiling. Linux serverda GRUB'ga systemd.unified_cgroup_hierarchy=0 qo'shiladi.
+# Yangi Docker Desktop cgroup v1 ni bermaydi: development uchun Judge0 o'rniga Execution:Provider=Docker
+# (infrastructure/runner) ishlating.
 # Batafsil: docs/architecture/judge0.md
 name: educheck-judge0
 
