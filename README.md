@@ -73,6 +73,19 @@ dotnet run --project EduCheck.API
 Birinchi ishga tushishda jadvallar yaratiladi va `admin@educheck.local` administratori qo'shiladi
 (parol yuqorida berilgan). Swagger'da sinash: [docs/api/auth.md](docs/api/auth.md).
 
+**Demo ma'lumotlar (faqat Development).** 1 fan, 3 guruh (`DEMO-IT-101..103`), har birida 15 ta talaba va
+guruhlarga e'lon qilingan "Ikki sonning yig'indisi" topshirig'i (2 ochiq, 3 yashirin test):
+
+```powershell
+cd backend
+dotnet run --project EduCheck.API -- --Seed:Demo=true
+# guruhlarni o'zingizning o'qituvchi akkauntingizga biriktirish uchun:
+dotnet run --project EduCheck.API -- --Seed:Demo=true --Seed:DemoTeacherEmail=<email>
+```
+
+Talabalar: `talaba01@educheck.local` … `talaba45@educheck.local`, parol `Talaba12345`. `DemoTeacherEmail` berilmasa yoki
+topilmasa `oqituvchi@educheck.local` / `Oqituvchi12345` yaratiladi. Qayta ishga tushirish takror yozuv yaratmaydi.
+
 - Health: <http://localhost:5062/api/v1/health>
 - PostgreSQL + Redis tekshiruvi (JSON, xato sababi bilan): <http://localhost:5062/api/v1/health/ready>
 - Swagger UI: <http://localhost:5062/swagger>

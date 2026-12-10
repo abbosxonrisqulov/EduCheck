@@ -4,6 +4,7 @@ using EduCheck.Domain.Entities;
 using EduCheck.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -35,12 +36,31 @@ public static class DatabaseInitializer
             }
 
             await SeedAdminAsync(db, provider, logger, cancellationToken);
+            await SeedDemoAsync(db, provider, logger, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogError(ex,
                 "Bazani tayyorlab bo'lmadi (migratsiya yoki seed). PostgreSQL ishlayotganini tekshiring: docker compose ps");
         }
+    }
+
+    private static async Task SeedDemoAsync(
+        ApplicationDbContext db, IServiceProvider provider, ILogger logger, CancellationToken ct)
+    {
+        var seed = provider.GetRequiredService<IOptions<SeedOptions>>().Value;
+        if (!seed.Demo)
+        {
+            return;
+        }
+
+        if (!provider.GetRequiredService<IHostEnvironment>().IsDevelopment())
+        {
+            logger.LogWarning("Seed:Demo faqat Development muhitida ishlaydi, demo ma'lumotlar yaratilmadi.");
+            return;
+        }
+
+        await DemoDataSeeder.SeedAsync(db, provider.GetRequiredService<IPasswordHasher>(), seed, logger, ct);
     }
 
     private static async Task SeedAdminAsync(
