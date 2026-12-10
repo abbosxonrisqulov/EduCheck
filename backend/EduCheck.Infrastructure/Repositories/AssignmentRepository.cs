@@ -69,6 +69,7 @@ public sealed class AssignmentRepository(ApplicationDbContext db) : IAssignmentR
         a.Subject!.Name,
         a.Title,
         a.Description,
+        a.Topic,
         a.Language,
         a.Difficulty,
         a.Status,

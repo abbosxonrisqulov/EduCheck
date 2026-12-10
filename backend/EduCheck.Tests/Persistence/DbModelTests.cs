@@ -32,7 +32,8 @@ public sealed class DbModelTests
         [
             "roles", "users", "groups", "group_members", "subjects", "enrollments", "assignments",
             "assignment_groups", "test_cases", "submissions", "execution_jobs", "execution_results",
-            "grades", "ai_feedback", "notifications", "refresh_tokens", "activity_logs"
+            "grades", "ai_feedback", "notifications", "refresh_tokens", "activity_logs",
+            "calendar_events"
         ];
 
         foreach (var table in expected)

@@ -1,4 +1,5 @@
 using EduCheck.API.Authorization;
+using EduCheck.Application.DTOs.Analytics;
 using EduCheck.Application.DTOs.Statistics;
 using EduCheck.Application.Interfaces.Reports;
 using EduCheck.Application.Services;
@@ -12,7 +13,7 @@ namespace EduCheck.API.Controllers;
 [Authorize]
 [Route("api/v1/statistics")]
 [Produces("application/json")]
-public sealed class StatisticsController(IStatisticsService statistics) : ControllerBase
+public sealed class StatisticsController(IStatisticsService statistics, IAnalyticsService analytics) : ControllerBase
 {
     /// <summary>Umumiy ko'rsatkichlar (Redis'da 60 soniya keshlanadi).</summary>
     [HttpGet("overview")]
@@ -23,6 +24,14 @@ public sealed class StatisticsController(IStatisticsService statistics) : Contro
     [HttpGet("me")]
     [Authorize(Policy = Policies.StudentOnly)]
     public Task<StudentStatisticsDto> Me(CancellationToken ct) => statistics.GetStudentAsync(User.GetRequiredUserId(), ct);
+
+    /// <summary>
+    /// Kengaytirilgan analitika: mavzular bo'yicha xatolar, topshiriq va testlar qiyinligi, guruhlarning umumiy natijasi.
+    /// </summary>
+    [HttpGet("analytics")]
+    [Authorize(Policy = Policies.TeacherOrAdmin)]
+    public Task<AnalyticsDto> Analytics([FromQuery] Guid? groupId, [FromQuery] Guid? subjectId, CancellationToken ct) =>
+        analytics.GetAsync(new AnalyticsFilter(groupId, subjectId), User.ToActor(), ct);
 
     [HttpGet("assignments/{id:guid}")]
     [Authorize(Policy = Policies.TeacherOrAdmin)]

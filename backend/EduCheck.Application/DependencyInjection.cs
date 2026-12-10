@@ -25,6 +25,10 @@ public static class DependencyInjection
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IStatisticsService, StatisticsService>();
         services.AddScoped<IAuditService, AuditService>();
+        services.AddScoped<IAnalyticsService, AnalyticsService>();
+        services.AddScoped<ISimilarityService, SimilarityService>();
+        services.AddScoped<IGamificationService, GamificationService>();
+        services.AddScoped<ICalendarService, CalendarService>();
         services.AddSingleton(TimeProvider.System);
         return services;
     }

@@ -54,7 +54,7 @@ public sealed class StatisticsRepository(ApplicationDbContext db) : IStatisticsR
 
         return await db.ExecutionResults.AsNoTracking()
             .Where(r => latest.Contains(r.ExecutionJobId))
-            .Select(r => new TestResultRow(r.ExecutionJob!.SubmissionId, r.TestCase!.OrderIndex, r.TestCase.IsHidden, r.Status))
+            .Select(r => new TestResultRow(r.ExecutionJob!.SubmissionId, r.TestCase!.OrderIndex, r.TestCase.IsHidden, r.Status, r.TestCaseId))
             .ToListAsync(ct);
     }
 
@@ -107,6 +107,65 @@ public sealed class StatisticsRepository(ApplicationDbContext db) : IStatisticsR
         return new OverviewDto(students, teachers, subjects, groups, published, submissions, lastWeek, queue, ai,
             average is { } avg ? Math.Round(avg, 1) : null, perDay, nowUtc);
     }
+
+    public async Task<IReadOnlyList<AnalyticsAssignmentRow>> ListAnalyticsAssignmentsAsync(Guid? teacherId, Guid? subjectId, Guid? groupId,
+        CancellationToken ct = default) =>
+        await db.Assignments.AsNoTracking()
+            .Where(a => (a.Status == AssignmentStatus.Published || a.Status == AssignmentStatus.Closed) &&
+                        (teacherId == null || a.Subject!.TeacherId == teacherId) &&
+                        (subjectId == null || a.SubjectId == subjectId) &&
+                        (groupId == null || a.AssignmentGroups.Any(g => g.GroupId == groupId)))
+            .OrderBy(a => a.DueAtUtc).ThenBy(a => a.Id)
+            .Select(a => new AnalyticsAssignmentRow(a.Id, a.Title, a.Subject!.Name, a.Topic, a.Difficulty, a.MaxScore, a.DueAtUtc))
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<AssignmentGroupStudentRow>> ListAssignmentGroupStudentsAsync(IReadOnlyCollection<Guid> assignmentIds,
+        CancellationToken ct = default)
+    {
+        if (assignmentIds.Count == 0)
+        {
+            return [];
+        }
+
+        return await (
+                from ag in db.AssignmentGroups.AsNoTracking()
+                where assignmentIds.Contains(ag.AssignmentId)
+                from m in ag.Group!.Members
+                where m.User!.RoleId == UserRole.Student
+                select new AssignmentGroupStudentRow(ag.AssignmentId, ag.GroupId, ag.Group!.Name, m.UserId))
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<SubmissionSourceRow>> ListLatestSourcesAsync(Guid assignmentId, CancellationToken ct = default)
+    {
+        // Avval yengil so'rov (manba kodisiz), keyin faqat oxirgi urinishlarning kodi yuklanadi.
+        var attempts = await db.Submissions.AsNoTracking()
+            .Where(s => s.AssignmentId == assignmentId)
+            .Select(s => new { s.Id, s.StudentId, s.AttemptNumber, s.SubmittedAtUtc })
+            .ToListAsync(ct);
+        var latestIds = attempts.GroupBy(a => a.StudentId)
+            .Select(g => g.OrderByDescending(a => a.AttemptNumber).ThenByDescending(a => a.SubmittedAtUtc).First().Id)
+            .ToList();
+        if (latestIds.Count == 0)
+        {
+            return [];
+        }
+
+        var rows = await db.Submissions.AsNoTracking()
+            .Where(s => latestIds.Contains(s.Id))
+            .Select(s => new SubmissionSourceRow(s.Id, s.StudentId, s.Student!.FirstName, s.Student.LastName, s.AttemptNumber,
+                s.SubmittedAtUtc, s.SourceCode))
+            .ToListAsync(ct);
+        return rows.OrderBy(r => r.LastName).ThenBy(r => r.FirstName).ThenBy(r => r.StudentId).ToList();
+    }
+
+    public async Task<IReadOnlyList<SubmissionScoreRow>> ListStudentScoresAsync(Guid studentId, CancellationToken ct = default) =>
+        await db.Submissions.AsNoTracking()
+            .Where(s => s.StudentId == studentId)
+            .Select(s => new SubmissionScoreRow(
+                s.Id, s.StudentId, s.AssignmentId, s.AttemptNumber, s.SubmittedAtUtc, s.IsLate, s.Status,
+                s.Grade == null ? null : (decimal?)(s.Grade.OverrideScore ?? s.Grade.AutoScore)))
+            .ToListAsync(ct);
 
     private static List<StudentInfo> Merge(IEnumerable<(Guid Id, string FirstName, string LastName, string Email, string Group)> rows) =>
         rows.GroupBy(r => r.Id)

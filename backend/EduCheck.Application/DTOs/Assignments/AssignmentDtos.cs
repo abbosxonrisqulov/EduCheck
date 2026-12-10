@@ -11,6 +11,7 @@ public sealed record AssignmentDto(
     string SubjectName,
     string Title,
     string Description,
+    string? Topic,
     ProgrammingLanguage Language,
     AssignmentDifficulty Difficulty,
     AssignmentStatus Status,
@@ -37,7 +38,8 @@ public sealed record SaveAssignmentRequest(
     [Range(0, 100)] int MaxAttempts,
     [Range(100, 10000)] int TimeLimitMs,
     [Range(16 * 1024, 512 * 1024)] int MemoryLimitKb,
-    [MaxLength(50)] IReadOnlyList<Guid>? GroupIds);
+    [MaxLength(50)] IReadOnlyList<Guid>? GroupIds,
+    [MaxLength(100)] string? Topic = null);
 
 /// <summary>O'qituvchi uchun to'liq test holati (yashirin testlar ham). Talabaga bu DTO qaytarilmaydi.</summary>
 public sealed record TestCaseDto(
