@@ -119,7 +119,7 @@ public sealed class UserService(
             UserId = createdBy,
             EntityName = nameof(User),
             EntityId = user.Id,
-            Details = $$"""{"role":"{{request.Role}}"}"""
+            Details = System.Text.Json.JsonSerializer.Serialize(new { role = request.Role.ToString() })
         });
         await unitOfWork.SaveChangesAsync(ct);
 
@@ -154,7 +154,7 @@ public sealed class UserService(
             UserId = changedBy,
             EntityName = nameof(User),
             EntityId = user.Id,
-            Details = $$"""{"role":"{{role}}"}"""
+            Details = System.Text.Json.JsonSerializer.Serialize(new { role = role.ToString() })
         });
         await unitOfWork.SaveChangesAsync(ct);
 

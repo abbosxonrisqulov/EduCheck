@@ -26,6 +26,7 @@ public sealed class FakeCodeExecutor : ICodeExecutor
             // Kirishni stdout/stderr'ga chiqaradi: yashirin test ma'lumotini "o'g'irlash" urinishi.
             "echo" => new ExecutionOutcome(ExecutionOutcomeKind.RuntimeError, request.Stdin, "leak:" + request.Stdin, null, 5, 1000),
             "down" => throw new CodeExecutorUnavailableException("connection refused"),
+            "crash" => throw new InvalidOperationException("kutilmagan"),
             _ => Finished(string.Empty)
         };
         return Task.FromResult(outcome);

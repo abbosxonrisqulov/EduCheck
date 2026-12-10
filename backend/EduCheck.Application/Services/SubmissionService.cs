@@ -88,7 +88,7 @@ public sealed class SubmissionService(
             UserId = studentId,
             EntityName = nameof(Submission),
             EntityId = submission.Id,
-            Details = $$"""{"assignmentId":"{{assignmentId}}","attempt":{{submission.AttemptNumber}}}"""
+            Details = System.Text.Json.JsonSerializer.Serialize(new { assignmentId, attempt = submission.AttemptNumber })
         });
 
         // Bir vaqtdagi ikki so'rov bir xil urinish raqamini olsa, unikal indeks ikkinchisini rad etadi (409).
@@ -211,14 +211,13 @@ public sealed class SubmissionService(
         grade.OverrideScore = request.OverrideScore;
         grade.TeacherComment = string.IsNullOrWhiteSpace(request.Comment) ? null : request.Comment.Trim();
         grade.GradedById = actor.Id;
-        var overrideText = request.OverrideScore?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null";
         activityLogs.Add(new ActivityLog
         {
             Action = "grade.overridden",
             UserId = actor.Id,
             EntityName = nameof(Submission),
             EntityId = submission.Id,
-            Details = $$"""{"autoScore":{{grade.AutoScore}},"overrideScore":{{overrideText}}}"""
+            Details = System.Text.Json.JsonSerializer.Serialize(new { autoScore = grade.AutoScore, overrideScore = request.OverrideScore })
         });
         await unitOfWork.SaveChangesAsync(ct);
 
