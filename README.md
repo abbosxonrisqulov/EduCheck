@@ -94,6 +94,7 @@ Development muhitida API ishga tushganda EF Core migratsiyalari bazaga avtomatik
 (jadvallar yaratiladi). Qo'lda qo'llash va yangi migratsiya qo'shish: [docs/database](docs/database/README.md).
 
 Kodni avtomatik tekshirish uchun Judge0 kerak: [docs/architecture/judge0.md](docs/architecture/judge0.md).
+Judge0 ishlamaydigan Windows/Docker Desktop (cgroup v2) da development uchun Docker bajaruvchisi bor: `Execution:Provider=Docker` ([batafsil](docs/architecture/judge0.md#docker-bajaruvchisi-development-judge0siz)).
 Usiz ham ilova ishlaydi, faqat urinishlar "Navbatda" holatida qoladi.
 
 Testlar (Judge0 va Docker shart emas):

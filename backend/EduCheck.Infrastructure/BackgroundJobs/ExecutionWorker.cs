@@ -31,7 +31,11 @@ public sealed class ExecutionWorker(
             return;
         }
 
-        if (!judge0.Value.IsConfigured)
+        if (settings.UsesDocker)
+        {
+            logger.LogWarning("Kod Docker sandbox'ida bajariladi (Execution:Provider=Docker). Bu development uchun: production'da Judge0 ishlating.");
+        }
+        else if (!judge0.Value.IsConfigured)
         {
             logger.LogWarning("Judge0:BaseUrl sozlanmagan: urinishlar navbatda qoladi va avtomatik tekshirilmaydi.");
             return;
@@ -64,7 +68,7 @@ public sealed class ExecutionWorker(
                         await Task.Delay(settings.PollIntervalMs, ct);
                         break;
                     case GradingOutcome.WillRetry:
-                        logger.LogWarning("Judge0 javob bermadi, {Seconds} soniyadan so'ng qayta urinamiz.", settings.RetryDelaySeconds);
+                        logger.LogWarning("Kod bajaruvchi (Judge0/Docker) javob bermadi, {Seconds} soniyadan so'ng qayta urinamiz.", settings.RetryDelaySeconds);
                         Interlocked.Exchange(ref _pausedUntilTicks,
                             time.GetUtcNow().UtcDateTime.AddSeconds(settings.RetryDelaySeconds).Ticks);
                         break;
