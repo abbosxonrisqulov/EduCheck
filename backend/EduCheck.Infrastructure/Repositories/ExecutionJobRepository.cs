@@ -50,7 +50,7 @@ public sealed class ExecutionJobRepository(ApplicationDbContext db) : IExecution
     public async Task<int> RequeueStaleAsync(DateTime startedBeforeUtc, CancellationToken ct = default)
     {
         var stale = await db.ExecutionJobs
-            .Where(j => j.Status == ExecutionJobStatus.Running && j.StartedAtUtc < startedBeforeUtc)
+            .Where(j => j.Status == ExecutionJobStatus.Running && (j.StartedAtUtc == null || j.StartedAtUtc < startedBeforeUtc))
             .ToListAsync(ct);
         foreach (var job in stale)
         {

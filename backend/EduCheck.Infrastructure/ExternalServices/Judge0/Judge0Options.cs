@@ -58,4 +58,10 @@ public sealed class ExecutionWorkerOptions
 
     /// <summary>Shuncha vaqt "Running" holatida qolgan vazifa navbatga qaytariladi (server qayta ishga tushgan bo'lishi mumkin).</summary>
     public int StaleAfterMinutes { get; set; } = 10;
+
+    /// <summary>
+    /// Ishga tushganda "Running" holatidagi barcha vazifalarni darhol navbatga qaytarish. Faqat API bitta nusxada
+    /// ishlaganda xavfsiz (development): aks holda boshqa nusxa tekshirayotgan vazifa ikki marta tekshiriladi.
+    /// </summary>
+    public bool RequeueRunningOnStartup { get; set; }
 }
