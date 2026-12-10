@@ -116,7 +116,19 @@ public sealed class ExecutionWorker(
         }
 
         logger.LogInformation("Urinish tekshirilmoqda: vazifa {JobId}", jobId);
-        return await scope.ServiceProvider.GetRequiredService<IGradingService>().ProcessAsync(jobId.Value, ct);
+        try
+        {
+            return await scope.ServiceProvider.GetRequiredService<IGradingService>().ProcessAsync(jobId.Value, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            // Vazifa "Running" holatida qotib qolmasligi kerak: toza scope (DbContext) bilan xatoni yozib qo'yamiz.
+            logger.LogError(ex, "Vazifani tekshirishda kutilmagan xato: {JobId}", jobId);
+            using var errorScope = scopes.CreateScope();
+            var detail = ex.InnerException is { } inner ? $"{ex.Message} ({inner.Message})" : ex.Message;
+            return await errorScope.ServiceProvider.GetRequiredService<IGradingService>()
+                .RecordUnexpectedErrorAsync(jobId.Value, $"{ex.GetType().Name}: {detail}", ct);
+        }
     }
 
     /// <summary>Ishlash davomida ham har daqiqada osilib qolgan vazifalarni navbatga qaytaradi (faqat qayta ishga tushganda emas).</summary>

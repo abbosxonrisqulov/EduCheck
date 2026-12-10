@@ -9,6 +9,13 @@ public interface IGradingService
 {
     /// <summary>Bitta bajarish vazifasini tekshiradi: barcha testlarni sandbox'da ishlatadi, natija va bahoni saqlaydi.</summary>
     Task<GradingOutcome> ProcessAsync(Guid jobId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Tekshirish kutilmagan xato bilan to'xtaganda (masalan, natijani saqlab bo'lmadi): vazifa "Running" holatida
+    /// qolmasligi uchun qayta urinish sifatida hisoblanadi, 3 martadan keyin xato bilan yopiladi.
+    /// Yangi (toza) DbContext bilan chaqirilishi kerak.
+    /// </summary>
+    Task<GradingOutcome> RecordUnexpectedErrorAsync(Guid jobId, string error, CancellationToken ct = default);
 }
 
 public enum GradingOutcome
@@ -59,12 +66,7 @@ public sealed class GradingService(
         {
             return await HandleUnavailableAsync(job, submission, ex.Message, ct);
         }
-        catch (Exception ex) when (!ct.IsCancellationRequested)
-        {
-            // Kutilmagan xato (masalan, bajaruvchidagi xato) vazifani "Running" holatida qoldirmasligi kerak:
-            // u ham qayta urinish sifatida hisoblanadi va 3 martadan keyin xato bilan yopiladi.
-            return await HandleUnavailableAsync(job, submission, $"Kutilmagan xato: {ex.GetType().Name}: {ex.Message}", ct);
-        }
+
 
         foreach (var result in results)
         {
@@ -106,11 +108,23 @@ public sealed class GradingService(
             Action = "submission.graded",
             EntityName = nameof(Submission),
             EntityId = submission.Id,
-            Details = $$"""{"score":{{score}},"passed":{{passedCount}},"total":{{tests.Count}}}"""
+            // JSON serializer: tizim madaniyatidan qat'i nazar (masalan, uz-UZ da 12,5) to'g'ri JSON.
+            Details = System.Text.Json.JsonSerializer.Serialize(new { score, passed = passedCount, total = tests.Count })
         });
         notifier.SubmissionGraded(submission, score, assignment.MaxScore);
         await unitOfWork.SaveChangesAsync(ct);
         return GradingOutcome.Graded;
+    }
+
+    public async Task<GradingOutcome> RecordUnexpectedErrorAsync(Guid jobId, string error, CancellationToken ct = default)
+    {
+        var job = await jobs.GetForProcessingAsync(jobId, ct) ?? throw new InvalidOperationException($"Vazifa topilmadi: {jobId}");
+        if (job.Status is not ExecutionJobStatus.Running)
+        {
+            return job.Status == ExecutionJobStatus.Failed ? GradingOutcome.Failed : GradingOutcome.WillRetry;
+        }
+
+        return await HandleUnavailableAsync(job, job.Submission!, "Kutilmagan xato: " + error, ct);
     }
 
     private async Task<List<ExecutionResult>> RunTestsAsync(

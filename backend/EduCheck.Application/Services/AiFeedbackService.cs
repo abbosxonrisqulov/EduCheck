@@ -80,7 +80,7 @@ public sealed class AiFeedbackService(
             UserId = actor.Id,
             EntityName = nameof(Submission),
             EntityId = submissionId,
-            Details = $$"""{"provider":"{{assistant.ProviderName}}","language":"{{language}}"}"""
+            Details = System.Text.Json.JsonSerializer.Serialize(new { provider = assistant.ProviderName, language })
         });
         await unitOfWork.SaveChangesAsync(ct);
         return ToDto(feedback);

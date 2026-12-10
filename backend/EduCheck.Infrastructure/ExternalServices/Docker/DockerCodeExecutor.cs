@@ -177,7 +177,7 @@ public sealed class DockerCodeExecutor(IOptions<DockerExecutorOptions> options, 
         }
 
         var outcome = DockerRunnerResult.Map(values, request.TimeLimitMs, request.MemoryLimitKb);
-        logger.LogInformation("Docker sandbox: {Language} → {Kind} (CPU {TimeMs} ms, {MemoryKb} KB, jami {ElapsedMs} ms)",
+        logger.LogInformation("Docker sandbox: {Language} -> {Kind} (CPU {TimeMs} ms, {MemoryKb} KB, jami {ElapsedMs} ms)",
             request.Language, outcome.Kind, outcome.TimeMs, outcome.MemoryKb, (int)(DateTime.UtcNow - startedAt).TotalMilliseconds);
         return outcome;
     }
