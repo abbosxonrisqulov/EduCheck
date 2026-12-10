@@ -12,4 +12,13 @@ public sealed class SeedOptions
     public string? AdminPassword { get; set; }
     public string AdminFirstName { get; set; } = "System";
     public string AdminLastName { get; set; } = "Admin";
+
+    /// <summary>
+    /// true bo'lsa (faqat Development) demo fan, 3 guruh, 45 talaba va topshiriq yaratiladi.
+    /// Bir martalik: dotnet run --project EduCheck.API -- --Seed:Demo=true
+    /// </summary>
+    public bool Demo { get; set; }
+
+    /// <summary>Demo guruhlar biriktiriladigan mavjud o'qituvchi emaili. Bo'sh yoki topilmasa demo o'qituvchi yaratiladi.</summary>
+    public string? DemoTeacherEmail { get; set; }
 }
