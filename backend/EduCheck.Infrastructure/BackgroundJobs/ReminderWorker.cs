@@ -14,7 +14,7 @@ public sealed class ReminderWorkerOptions
     public int IntervalMinutes { get; set; } = 15;
 }
 
-/// <summary>Davriy fon vazifasi: muddati yaqinlashgan topshiriqlar bo'yicha talabalarga eslatma yuboradi.</summary>
+/// <summary>Davriy fon vazifasi: muddati yaqinlashgan topshiriqlar va kalendar hodisalari bo'yicha eslatma yuboradi.</summary>
 public sealed class ReminderWorker(
     IServiceScopeFactory scopes,
     IOptions<ReminderWorkerOptions> options,
@@ -39,6 +39,12 @@ public sealed class ReminderWorker(
                 if (sent > 0)
                 {
                     logger.LogInformation("{Count} ta muddat eslatmasi yuborildi.", sent);
+                }
+
+                var events = await scope.ServiceProvider.GetRequiredService<ICalendarService>().SendEventRemindersAsync(stoppingToken);
+                if (events > 0)
+                {
+                    logger.LogInformation("{Count} ta kalendar eslatmasi yuborildi.", events);
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

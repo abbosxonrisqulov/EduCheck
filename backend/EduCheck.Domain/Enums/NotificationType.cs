@@ -6,5 +6,6 @@ public enum NotificationType
     AssignmentPublished = 2,
     DeadlineReminder = 3,
     SubmissionGraded = 4,
-    FeedbackReady = 5
+    FeedbackReady = 5,
+    EventReminder = 6
 }

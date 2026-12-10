@@ -102,6 +102,7 @@ export interface Assignment {
   subjectName: string
   title: string
   description: string
+  topic: string | null
   language: ProgrammingLanguage
   difficulty: AssignmentDifficulty
   status: AssignmentStatus
@@ -130,6 +131,7 @@ export interface SaveAssignment {
   timeLimitMs: number
   memoryLimitKb: number
   groupIds: string[]
+  topic?: string | null
 }
 
 export interface TestCase {
@@ -296,7 +298,13 @@ export interface AiFeedbackList {
   items: AiFeedback[]
 }
 
-export type NotificationType = 'System' | 'AssignmentPublished' | 'DeadlineReminder' | 'SubmissionGraded' | 'FeedbackReady'
+export type NotificationType =
+  | 'System'
+  | 'AssignmentPublished'
+  | 'DeadlineReminder'
+  | 'SubmissionGraded'
+  | 'FeedbackReady'
+  | 'EventReminder'
 
 export interface AppNotification {
   id: string
@@ -405,4 +413,189 @@ export interface AuditLog {
   entityId: string | null
   details: string | null
   ipAddress: string | null
+}
+
+// ---------- Kengaytirilgan analitika ----------
+
+export interface Analytics {
+  summary: { assignments: number; students: number; submissions: number; averagePercent: number | null; completionRate: number }
+  topics: {
+    topic: string | null
+    assignments: number
+    results: number
+    averagePercent: number | null
+    failedTests: number
+    failedTestRate: number
+    mostCommonError: TestResultStatus | null
+  }[]
+  assignments: {
+    assignmentId: string
+    title: string
+    subjectName: string
+    topic: string | null
+    declaredDifficulty: AssignmentDifficulty
+    actualDifficulty: AssignmentDifficulty | null
+    assignedStudents: number
+    submittedStudents: number
+    averagePercent: number | null
+    fullScoreRate: number | null
+    averageAttempts: number
+  }[]
+  hardestTests: {
+    assignmentId: string
+    assignmentTitle: string
+    orderIndex: number
+    isHidden: boolean
+    attempts: number
+    passed: number
+    passRate: number
+    mostCommonError: TestResultStatus | null
+  }[]
+  groups: {
+    groupId: string
+    groupName: string
+    students: number
+    assignments: number
+    averagePercent: number | null
+    completionRate: number
+    fullScores: number
+  }[]
+  generatedAtUtc: string
+}
+
+// ---------- Kod o'xshashligi ----------
+
+export type SimilarityLevel = 'Medium' | 'High'
+
+export interface SimilarityStudent {
+  studentId: string
+  fullName: string
+  submissionId: string
+  attemptNumber: number
+  submittedAtUtc: string
+}
+
+export interface SimilarityPair {
+  first: SimilarityStudent
+  second: SimilarityStudent
+  similarity: number
+  matchedFragments: number
+  level: SimilarityLevel
+}
+
+export interface SimilarityReport {
+  assignmentId: string
+  title: string
+  comparedSubmissions: number
+  skippedShort: number
+  minSimilarity: number
+  pairs: SimilarityPair[]
+  generatedAtUtc: string
+}
+
+export interface LineRange {
+  start: number
+  end: number
+}
+
+export interface SimilarityComparison {
+  first: SimilarityStudent
+  second: SimilarityStudent
+  firstSource: string
+  secondSource: string
+  firstLines: LineRange[]
+  secondLines: LineRange[]
+  similarity: number
+}
+
+// ---------- Gamifikatsiya ----------
+
+export type BadgeCode =
+  | 'first_steps'
+  | 'first_full_score'
+  | 'persistent'
+  | 'perfectionist'
+  | 'first_try'
+  | 'punctual'
+  | 'hard_nut'
+  | 'never_give_up'
+  | 'active_days'
+  | 'marathoner'
+
+export interface Badge {
+  code: BadgeCode
+  earned: boolean
+  progress: number
+  target: number
+  earnedAtUtc: string | null
+}
+
+export interface Gamification {
+  xp: number
+  level: number
+  levelStartXp: number
+  nextLevelXp: number
+  completedAssignments: number
+  totalAssignments: number
+  fullScores: number
+  currentStreakDays: number
+  badges: Badge[]
+  recent: {
+    assignmentId: string
+    title: string
+    subjectName: string
+    score: number
+    maxScore: number
+    percent: number
+    xp: number
+    completedAtUtc: string
+  }[]
+}
+
+// ---------- Kalendar ----------
+
+export type CalendarEventType = 'Lesson' | 'Exam' | 'Reminder' | 'Other'
+export type CalendarItemKind = 'Deadline' | CalendarEventType
+
+export interface CalendarItem {
+  id: string
+  kind: CalendarItemKind
+  title: string
+  description: string | null
+  startsAtUtc: string
+  endsAtUtc: string | null
+  eventId: string | null
+  assignmentId: string | null
+  groupId: string | null
+  groupName: string | null
+  subjectId: string | null
+  subjectName: string | null
+  isPersonal: boolean
+  canEdit: boolean
+  completed: boolean | null
+}
+
+export interface CalendarEvent {
+  id: string
+  title: string
+  description: string | null
+  type: CalendarEventType
+  startsAtUtc: string
+  endsAtUtc: string | null
+  groupId: string | null
+  groupName: string | null
+  subjectId: string | null
+  subjectName: string | null
+  createdById: string
+  createdAtUtc: string
+}
+
+export interface SaveCalendarEvent {
+  title: string
+  description: string | null
+  type: CalendarEventType
+  startsAtUtc: string
+  endsAtUtc: string | null
+  groupId: string | null
+  subjectId: string | null
 }

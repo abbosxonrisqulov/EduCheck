@@ -364,6 +364,7 @@ public sealed class AssignmentService(
     {
         assignment.Language = request.Language;
         assignment.Difficulty = request.Difficulty;
+        assignment.Topic = string.IsNullOrWhiteSpace(request.Topic) ? null : request.Topic.Trim();
         assignment.DueAtUtc = dueAtUtc;
         assignment.MaxScore = request.MaxScore;
         assignment.MaxAttempts = request.MaxAttempts;

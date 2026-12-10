@@ -19,6 +19,10 @@
 | Urinishlar | `GET /submissions/{id}`, `PUT /submissions/{id}/grade`, `POST /submissions/{id}/regrade` | Egasi / o'qituvchi | [submissions.md](submissions.md) |
 | AI izohi | `GET/POST /submissions/{id}/ai-feedback` | Egasi (POST), o'qituvchi (GET) | [ai-assistant.md](../architecture/ai-assistant.md) |
 | Statistika | `GET /statistics/overview`, `/me`, `/assignments/{id}`, `/assignments/{id}/grades`, `/assignments/{id}/grades/export`, `/groups/{id}/rating`, `/groups/{id}/rating/export` | Rolga qarab | [statistics.md](statistics.md) |
+| Kengaytirilgan analitika | `GET /statistics/analytics` | O'qituvchi, Admin | [features.md](features.md) |
+| Kod o'xshashligi | `GET /assignments/{id}/similarity`, `GET /assignments/{id}/similarity/compare` | O'qituvchi, Admin | [features.md](features.md) |
+| Gamifikatsiya | `GET /gamification/me` | Talaba | [features.md](features.md) |
+| Kalendar | `GET /calendar`, `POST /calendar/events`, `PUT/DELETE /calendar/events/{id}` | Kirgan foydalanuvchi | [features.md](features.md) |
 | Bildirishnomalar | `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` | Kirgan foydalanuvchi | [statistics.md](statistics.md) |
 | Audit jurnali | `GET /audit-logs` | Admin | [security](../security/README.md) |
 | Holat | `GET /health`, `GET /health/ready` | Hamma | Postgres va Redis tekshiruvi |

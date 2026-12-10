@@ -1,5 +1,6 @@
 using EduCheck.Application.DTOs.Assignments;
 using EduCheck.Application.DTOs.Audit;
+using EduCheck.Application.DTOs.Calendar;
 using EduCheck.Application.DTOs.Groups;
 using EduCheck.Application.DTOs.Notifications;
 using EduCheck.Application.DTOs.Statistics;
@@ -156,7 +157,21 @@ public sealed record SubmissionScoreRow(
     Guid Id, Guid StudentId, Guid AssignmentId, int AttemptNumber, DateTime SubmittedAtUtc, bool IsLate,
     SubmissionStatus Status, decimal? FinalScore);
 
-public sealed record TestResultRow(Guid SubmissionId, int OrderIndex, bool IsHidden, TestResultStatus Status);
+public sealed record TestResultRow(Guid SubmissionId, int OrderIndex, bool IsHidden, TestResultStatus Status, Guid TestCaseId = default);
+
+/// <summary>Analitika uchun topshiriq (mavzu va qiyinlik bilan).</summary>
+public sealed record AnalyticsAssignmentRow(
+    Guid Id, string Title, string SubjectName, string? Topic, AssignmentDifficulty Difficulty, decimal MaxScore, DateTime DueAtUtc);
+
+/// <summary>Topshiriq berilgan guruhdagi bitta talaba.</summary>
+public sealed record AssignmentGroupStudentRow(Guid AssignmentId, Guid GroupId, string GroupName, Guid StudentId);
+
+/// <summary>Talaba yechimining manba kodi (o'xshashlikni aniqlash uchun).</summary>
+public sealed record SubmissionSourceRow(Guid SubmissionId, Guid StudentId, string FirstName, string LastName, int AttemptNumber,
+    DateTime SubmittedAtUtc, string SourceCode)
+{
+    public string FullName => $"{LastName} {FirstName}";
+}
 
 public sealed record GroupInfo(Guid Id, string Name);
 
@@ -173,10 +188,43 @@ public interface IStatisticsRepository
     Task<IReadOnlyList<RatingAssignmentDto>> ListGroupAssignmentsAsync(Guid groupId, Guid? teacherId, Guid? subjectId, CancellationToken ct = default);
     Task<IReadOnlyList<GroupInfo>> ListStudentGroupsAsync(Guid studentId, CancellationToken ct = default);
     Task<OverviewDto> GetOverviewAsync(DateTime nowUtc, CancellationToken ct = default);
+
+    /// <summary>
+    /// E'lon qilingan/yopilgan topshiriqlar. teacherId berilsa, faqat shu o'qituvchi fanlaridagilar;
+    /// groupId berilsa, faqat shu guruhga berilganlar.
+    /// </summary>
+    Task<IReadOnlyList<AnalyticsAssignmentRow>> ListAnalyticsAssignmentsAsync(Guid? teacherId, Guid? subjectId, Guid? groupId,
+        CancellationToken ct = default);
+    /// <summary>Topshiriqlar berilgan guruhlardagi talabalar (har bir topshiriq-guruh-talaba uchun bitta qator).</summary>
+    Task<IReadOnlyList<AssignmentGroupStudentRow>> ListAssignmentGroupStudentsAsync(IReadOnlyCollection<Guid> assignmentIds,
+        CancellationToken ct = default);
+    /// <summary>Har bir talabaning topshiriq bo'yicha oxirgi urinishi (manba kodi bilan).</summary>
+    Task<IReadOnlyList<SubmissionSourceRow>> ListLatestSourcesAsync(Guid assignmentId, CancellationToken ct = default);
+    /// <summary>Talabaning barcha urinishlari (ball bilan).</summary>
+    Task<IReadOnlyList<SubmissionScoreRow>> ListStudentScoresAsync(Guid studentId, CancellationToken ct = default);
 }
 
 /// <summary>Topshiriqlar filtri. <see cref="TeacherId"/> berilsa, faqat shu o'qituvchi fanlaridagi topshiriqlar.</summary>
 public sealed record AssignmentFilter(Guid? TeacherId = null, Guid? SubjectId = null, AssignmentStatus? Status = null);
+
+public interface ICalendarRepository
+{
+    /// <summary>Hodisa (o'zgartirish uchun kuzatiladi).</summary>
+    Task<CalendarEvent?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    Task<CalendarEventDto?> GetDtoAsync(Guid id, CancellationToken ct = default);
+    /// <summary>
+    /// Foydalanuvchiga ko'rinadigan hodisalar [fromUtc; toUtc) oralig'ida: o'zi yaratganlari, a'zo yoki kurator bo'lgan
+    /// guruhlarning hodisalari. <paramref name="allGroupEvents"/> = true bo'lsa (administrator), barcha guruh hodisalari.
+    /// </summary>
+    Task<IReadOnlyList<CalendarEventDto>> ListVisibleAsync(Guid userId, bool allGroupEvents, DateTime fromUtc, DateTime toUtc,
+        CancellationToken ct = default);
+    /// <summary>[fromUtc; toUtc] oralig'ida boshlanadigan va hali eslatma yuborilmagan hodisalar (kuzatiladi).</summary>
+    Task<IReadOnlyList<CalendarEvent>> ListPendingRemindersAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct = default);
+    /// <summary>Foydalanuvchi a'zo yoki kurator bo'lgan guruhlar.</summary>
+    Task<bool> CanSeeGroupAsync(Guid userId, Guid groupId, CancellationToken ct = default);
+    void Add(CalendarEvent calendarEvent);
+    void Remove(CalendarEvent calendarEvent);
+}
 
 /// <summary>Bir nechta repozitoriydagi o'zgarishlarni bitta tranzaksiyada saqlaydi.</summary>
 public interface IUnitOfWork

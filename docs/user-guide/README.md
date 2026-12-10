@@ -57,6 +57,18 @@ nimaga e'tibor berishni tushuntiradi, lekin **tayyor yechim bermaydi va bahoga t
 
 Barcha topshiriqlar bo'yicha eng yuqori ball, fanlar bo'yicha foiz va guruhdagi o'rningiz.
 
+### Yutuqlarim
+
+Har bir bajarilgan topshiriq uchun **XP** (tajriba ballari) olasiz: ball foizi, to'liq ball, birinchi urinishda yechish va
+muddatida topshirish uchun bonuslar. XP to'plangan sari **daraja** oshadi ("Yangi boshlovchi" → "Ekspert"), maxsus
+yutuqlar uchun **nishonlar** beriladi (masalan, "Birinchi urinishda", "O'z vaqtida", "Qiyin cho'qqi").
+
+### Kalendar
+
+**Kalendar** sahifasida topshiriq muddatlari, darslar, imtihonlar va eslatmalar bitta oy jadvalida. Yechim yuborilgan
+muddatlar yashil rangda ustidan chizilgan. O'zingiz uchun shaxsiy eslatma qo'shishingiz mumkin. Hodisa boshlanishidan
+24 soat oldin bildirishnoma keladi.
+
 ---
 
 ## O'qituvchi
@@ -70,7 +82,7 @@ O'qituvchi hisobini administrator yaratadi.
 
 ### 2. Topshiriq yaratish
 
-1. **Topshiriqlar** → "Yangi topshiriq": fan, nom, shart, dasturlash tili, qiyinlik, muddat,
+1. **Topshiriqlar** → "Yangi topshiriq": fan, nom, **mavzu** (masalan, "Sikllar" — analitika uchun), shart, dasturlash tili, qiyinlik, muddat,
    maksimal ball, urinishlar soni (0 – cheksiz), vaqt va xotira limiti, guruhlar.
 2. **Test holatlari** qo'shing: kirish, kutilgan chiqish, og'irlik va **yashirin** belgisi.
    - Kamida bitta ochiq (namunaviy) test qo'ying – talaba formatni tushunsin.
@@ -93,6 +105,17 @@ O'qituvchi hisobini administrator yaratadi.
 - topshiriq bo'yicha: topshirganlar soni, o'rtacha, mediana, ball taqsimoti, ko'p uchragan xatolar, talabalar baholari;
 - guruh reytingi (fan bo'yicha filtr bilan);
 - **Excel** va **PDF** tugmalari – baholar jadvali yoki reytingni yuklab olish.
+
+### 5. Analitika, kod o'xshashligi va kalendar
+
+- **Analitika**: qaysi mavzularda talabalar ko'proq xato qilayotgani, topshiriqlarning belgilangan va natijalar bo'yicha
+  qiyinligi, eng ko'p yiqilgan testlar va guruhlarning umumiy natijasi (guruh va fan bo'yicha filtr).
+- **Kod o'xshashligi**: topshiriqni tanlang – bir-biriga o'xshash yechimlar juftligi foiz bilan ko'rsatiladi,
+  "Solishtirish" ikki kodni yonma-yon, mos qatorlarni belgilab ochadi. O'zgaruvchi nomlari va izohlar hisobga olinmaydi.
+  Bu **ayblov emas**, faqat tekshirish uchun signal: oddiy masalalarda yechimlar tabiiy ravishda o'xshash bo'ladi.
+  Natija talabaga ko'rinmaydi va ballga ta'sir qilmaydi.
+- **Kalendar**: guruh uchun dars, imtihon yoki eslatma qo'shing – guruh talabalariga ko'rinadi va 24 soat oldin
+  bildirishnoma boradi. Topshiriq muddatlari avtomatik chiqadi.
 
 ---
 

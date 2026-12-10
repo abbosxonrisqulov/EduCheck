@@ -13,6 +13,7 @@ public sealed class AssignmentConfiguration : IEntityTypeConfiguration<Assignmen
         builder.HasKey(a => a.Id);
         builder.Property(a => a.Title).HasMaxLength(200).IsRequired();
         builder.Property(a => a.Description).IsRequired();
+        builder.Property(a => a.Topic).HasMaxLength(100);
         builder.Property(a => a.Language).HasConversion<string>().HasMaxLength(32);
         builder.Property(a => a.Status).HasConversion<string>().HasMaxLength(32);
         builder.Property(a => a.Difficulty).HasConversion<string>().HasMaxLength(16).HasDefaultValue(AssignmentDifficulty.Medium)

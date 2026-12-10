@@ -247,3 +247,58 @@ textarea { resize: vertical; }
 .rank-1 td:first-child { font-weight: 700; color: #b45309; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .export-buttons { display: inline-flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+
+/* Kod o'xshashligi */
+.toolbar__label { display: inline-flex; gap: .5rem; align-items: center; font-size: .9rem; color: var(--muted); }
+.code-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 800px) { .code-compare { grid-template-columns: 1fr; } }
+.code-compare__pane { min-width: 0; }
+.code-compare__pane h3 { margin: 0 0 .4rem; font-size: .95rem; }
+.code-view { margin: 0; max-height: 60vh; overflow: auto; background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: .5rem 0; font-size: .8rem; line-height: 1.45; }
+.code-view__line { display: flex; padding: 0 .75rem 0 0; white-space: pre; }
+.code-view__line--match { background: rgba(250, 204, 21, .22); box-shadow: inset 3px 0 0 #facc15; }
+.code-view__no { flex: 0 0 2.5rem; text-align: right; padding-right: .75rem; color: #64748b; user-select: none; }
+.code-view code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* Gamifikatsiya */
+.level-card { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: center; }
+.level-card__badge { width: 4.5rem; height: 4.5rem; border-radius: 999px; display: grid; place-items: center; font-size: 1.6rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--primary), #7c3aed); box-shadow: 0 6px 18px rgba(79, 70, 229, .3); }
+.level-card__title { margin: 0; font-size: 1.2rem; }
+.level-card .bar { height: .85rem; margin: .5rem 0 .25rem; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .9rem; }
+.badge-tile { border: 1px solid var(--border); border-radius: var(--radius); padding: .9rem; text-align: center; background: var(--surface); }
+.badge-tile__icon { font-size: 2rem; line-height: 1; }
+.badge-tile__title { margin: .45rem 0 .2rem; font-weight: 700; }
+.badge-tile--locked { opacity: .6; }
+.badge-tile--locked .badge-tile__icon { filter: grayscale(1); }
+.badge-tile--earned { border-color: #facc15; background: #fffbeb; }
+.badge-tile .bar { height: .45rem; margin-top: .5rem; }
+
+/* Kalendar */
+.calendar-nav { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.calendar-nav h2 { margin: 0 .5rem; min-width: 11rem; }
+.calendar-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1.25rem; align-items: start; }
+@media (max-width: 1000px) { .calendar-layout { grid-template-columns: 1fr; } }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.calendar__weekday { padding: .4rem; font-size: .75rem; font-weight: 600; text-transform: uppercase; color: var(--muted); background: #fafafa; border-bottom: 1px solid var(--border); text-align: center; }
+.calendar__day { min-height: 6.5rem; padding: .3rem; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: .2rem; cursor: pointer; }
+.calendar__day:nth-child(7n) { border-right: 0; }
+.calendar__day--other { background: #fafafa; color: #9ca3af; }
+.calendar__day--today .calendar__date { background: var(--primary); color: #fff; }
+.calendar__date { align-self: flex-end; font-size: .78rem; font-weight: 600; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 999px; }
+.calendar__item { display: block; width: 100%; text-align: left; border: 0; border-radius: 4px; padding: .1rem .35rem; font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.calendar__more { font-size: .72rem; color: var(--muted); }
+.kind--Deadline { background: #fee2e2; color: #991b1b; }
+.kind--Deadline.is-done { background: #d1fae5; color: #065f46; text-decoration: line-through; }
+.kind--Lesson { background: #dbeafe; color: #1e40af; }
+.kind--Exam { background: #ede9fe; color: #5b21b6; }
+.kind--Reminder { background: #fef3c7; color: #92400e; }
+.kind--Other { background: #f3f4f6; color: #374151; }
+.agenda { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.agenda li { display: grid; grid-template-columns: .35rem 1fr; gap: .6rem; }
+.agenda__stripe { border-radius: 999px; }
+.agenda__title { font-weight: 600; }
+@media (max-width: 700px) { .calendar__day { min-height: 4rem; } .calendar__item { font-size: 0; padding: .2rem; } }
+.link-button { background: none; border: 0; padding: 0; color: var(--primary); cursor: pointer; text-align: left; font: inherit; }
+.link-button:hover { text-decoration: underline; }
+.pre-wrap { white-space: pre-wrap; }

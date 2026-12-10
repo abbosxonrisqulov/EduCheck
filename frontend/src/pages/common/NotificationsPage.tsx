@@ -17,6 +17,7 @@ const typeTone = {
   DeadlineReminder: 'amber',
   SubmissionGraded: 'green',
   FeedbackReady: 'blue',
+  EventReminder: 'amber',
 } as const
 
 export function NotificationsPage() {

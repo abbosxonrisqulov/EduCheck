@@ -14,6 +14,8 @@ public class Assignment : BaseEntity, IOwnedResource
 
     public required string Title { get; set; }
     public required string Description { get; set; }
+    /// <summary>Mavzu (masalan, "Sikllar", "Massivlar"). Kengaytirilgan analitikada mavzular bo'yicha guruhlash uchun.</summary>
+    public string? Topic { get; set; }
     public ProgrammingLanguage Language { get; set; } = ProgrammingLanguage.Python;
     public AssignmentDifficulty Difficulty { get; set; } = AssignmentDifficulty.Medium;
     public AssignmentStatus Status { get; private set; } = AssignmentStatus.Draft;

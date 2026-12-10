@@ -60,6 +60,7 @@ public static class DependencyInjection
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IAiFeedbackRepository, AiFeedbackRepository>();
         services.AddScoped<IStatisticsRepository, StatisticsRepository>();
+        services.AddScoped<ICalendarRepository, CalendarRepository>();
 
         // Redis: qisqa muddatli kesh (umumiy statistika).
         services.AddStackExchangeRedisCache(options =>
