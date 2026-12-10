@@ -19,6 +19,16 @@ public sealed class GlobalExceptionMiddleware(
         {
             await next(context);
         }
+        catch (Exception ex) when (context.RequestAborted.IsCancellationRequested &&
+                                   ex is OperationCanceledException or BadHttpRequestException or IOException)
+        {
+            // Mijoz so'rovni o'zi uzdi (sahifa yopildi/yangilandi): bu server xatosi emas.
+            logger.LogInformation("Mijoz so'rovni bekor qildi: {Method} {Path}", context.Request.Method, context.Request.Path);
+            if (!context.Response.HasStarted)
+            {
+                context.Response.StatusCode = 499;
+            }
+        }
         catch (Exception ex)
         {
             if (context.Response.HasStarted)
@@ -34,6 +44,9 @@ public sealed class GlobalExceptionMiddleware(
                 NotFoundException => (HttpStatusCode.NotFound, "Topilmadi"),
                 ForbiddenException => (HttpStatusCode.Forbidden, "Ruxsat yo'q"),
                 ConcurrencyConflictException => (HttpStatusCode.Conflict, "Ziddiyat"),
+                ValidationFailedException => (HttpStatusCode.BadRequest, "Noto'g'ri so'rov"),
+                ServiceUnavailableException => (HttpStatusCode.ServiceUnavailable, "Servis vaqtincha ishlamayapti"),
+                BadHttpRequestException bad => ((HttpStatusCode)bad.StatusCode, "Noto'g'ri so'rov"),
                 ArgumentException => (HttpStatusCode.BadRequest, "Noto'g'ri so'rov"),
                 KeyNotFoundException => (HttpStatusCode.NotFound, "Topilmadi"),
                 UnauthorizedAccessException => (HttpStatusCode.Forbidden, "Ruxsat yo'q"),
@@ -42,7 +55,8 @@ public sealed class GlobalExceptionMiddleware(
 
             // Kutilgan (biznes) xatolar foydalanuvchiga tushunarli xabar bilan qaytariladi va ogohlantirish sifatida loglanadi.
             var isExpected = ex is AuthenticationFailedException or ConflictException or NotFoundException
-                or ForbiddenException or ConcurrencyConflictException;
+                or ForbiddenException or ConcurrencyConflictException or ValidationFailedException or ServiceUnavailableException
+                or BadHttpRequestException;
             if (isExpected)
             {
                 logger.LogWarning("{Method} {Path}: {Message}", context.Request.Method, context.Request.Path, ex.Message);

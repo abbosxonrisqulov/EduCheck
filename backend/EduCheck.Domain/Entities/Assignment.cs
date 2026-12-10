@@ -15,7 +15,8 @@ public class Assignment : BaseEntity, IOwnedResource
     public required string Title { get; set; }
     public required string Description { get; set; }
     public ProgrammingLanguage Language { get; set; } = ProgrammingLanguage.Python;
-    public AssignmentStatus Status { get; set; } = AssignmentStatus.Draft;
+    public AssignmentDifficulty Difficulty { get; set; } = AssignmentDifficulty.Medium;
+    public AssignmentStatus Status { get; private set; } = AssignmentStatus.Draft;
 
     public DateTime? PublishedAtUtc { get; set; }
     public DateTime DueAtUtc { get; set; }
@@ -31,4 +32,38 @@ public class Assignment : BaseEntity, IOwnedResource
     public ICollection<Submission> Submissions { get; set; } = new List<Submission>();
 
     public Guid OwnerId => CreatedById;
+
+    /// <summary>Topshiriqni talabalarga e'lon qiladi. Faqat qoralama holatidan.</summary>
+    public void Publish(DateTime nowUtc)
+    {
+        if (Status != AssignmentStatus.Draft)
+        {
+            throw new InvalidOperationException("Faqat qoralama holatidagi topshiriqni e'lon qilish mumkin.");
+        }
+
+        Status = AssignmentStatus.Published;
+        PublishedAtUtc = nowUtc;
+    }
+
+    /// <summary>Topshiriqni yopadi: yangi yechimlar qabul qilinmaydi.</summary>
+    public void Close()
+    {
+        if (Status != AssignmentStatus.Published)
+        {
+            throw new InvalidOperationException("Faqat e'lon qilingan topshiriqni yopish mumkin.");
+        }
+
+        Status = AssignmentStatus.Closed;
+    }
+
+    /// <summary>Yopilgan topshiriqni qayta ochadi (masalan, muddat uzaytirilganda).</summary>
+    public void Reopen()
+    {
+        if (Status != AssignmentStatus.Closed)
+        {
+            throw new InvalidOperationException("Faqat yopilgan topshiriqni qayta ochish mumkin.");
+        }
+
+        Status = AssignmentStatus.Published;
+    }
 }

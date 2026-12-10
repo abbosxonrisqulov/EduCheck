@@ -17,10 +17,14 @@
 | POST | `/api/v1/auth/refresh` | Hamma (refresh token bilan) | Tokenlarni yangilash |
 | POST | `/api/v1/auth/logout` | Kirgan foydalanuvchi | Chiqish |
 | GET | `/api/v1/auth/me` | Kirgan foydalanuvchi | O'z ma'lumotlari |
-| GET | `/api/v1/users` | Admin | Foydalanuvchilar ro'yxati (`page`, `pageSize`) |
+| GET | `/api/v1/users` | Admin | Foydalanuvchilar ro'yxati (`role`, `search`, `isActive`, `page`, `pageSize`) |
 | POST | `/api/v1/users` | Admin | Istalgan roldagi foydalanuvchi yaratish (masalan, o'qituvchi) |
 | GET | `/api/v1/users/{id}` | Admin yoki shu foydalanuvchining o'zi | Profil |
 | PUT | `/api/v1/users/{id}/role` | Admin | Rolni o'zgartirish (foydalanuvchi qayta kirishi kerak) |
+| PUT | `/api/v1/users/{id}/status` | Admin | Bloklash / faollashtirish |
+| GET | `/api/v1/users/students` | O'qituvchi, Admin | Faol talabalarni qidirish (guruhga qo'shish uchun) |
+
+Fanlar, guruhlar va topshiriqlar: [teaching.md](teaching.md).
 
 ## Rollar va siyosatlar
 

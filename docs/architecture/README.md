@@ -31,4 +31,33 @@ EduCheck.API  ──►  EduCheck.Application  ──►  EduCheck.Domain
 |---|---|---|
 | `appsettings.json` | Har doim | Umumiy sozlamalar, maxfiy qiymatlarsiz |
 | `appsettings.Development.json` | `ASPNETCORE_ENVIRONMENT=Development` | Lokal Docker ulanishlari, batafsil log, migratsiyani avtomatik qo'llash |
-| `appsettings.Production.json` | `ASPNETCORE_ENVIRONMENT=Production` | Kam log, avtomatik migratsiya o'chiq; ulanish satrlari muhit o'zgaruvchilaridan |
+| `appsettings.Production.json` | `ASPNETCORE_ENVIRONMENT=Production` | JSON loglar, reverse proxy rejimi; avtomatik migratsiya standart o'chiq (Docker Compose'da `Database__ApplyMigrationsOnStartup=true`), ulanish satrlari muhit o'zgaruvchilaridan |
+
+## Komponentlar va ish oqimi
+
+```
+Brauzer (React 19 + Monaco) ──HTTPS──► Caddy ──/api──► EduCheck.API ──► PostgreSQL (asosiy ma'lumotlar, navbatlar)
+                                                 │  │            └──► Redis (statistika keshi)
+                                                 │  ├─ ExecutionWorker ──HTTP──► Judge0 (sandbox)
+                                                 │  ├─ AiFeedbackWorker ──HTTPS──► AI provayder (ixtiyoriy)
+                                                 │  └─ ReminderWorker (muddat eslatmalari)
+```
+
+Fon vazifalari API jarayoni ichidagi `BackgroundService` lar; navbat PostgreSQL jadvallarida (`FOR UPDATE SKIP LOCKED`),
+shuning uchun alohida xabar brokeri kerak emas va API'ning bir nechta nusxasi xavfsiz ishlaydi.
+
+## Batafsil hujjatlar
+
+| Mavzu | Hujjat |
+|---|---|
+| Frontend | [frontend.md](frontend.md) |
+| Kod bajarish (Judge0) | [judge0.md](judge0.md) |
+| Baholash algoritmi, statistika, reyting | [grading.md](grading.md) |
+| AI yordamchi | [ai-assistant.md](ai-assistant.md) |
+| Ma'lumotlar bazasi (ER) | [../database](../database/README.md) |
+| API | [../api](../api/README.md) |
+| Xavfsizlik | [../security](../security/README.md) |
+| Testlar va natijalar | [../testing](../testing/README.md) |
+| Serverga joylashtirish | [../deployment](../deployment/README.md) |
+| Foydalanuvchi qo'llanmasi | [../user-guide](../user-guide/README.md) |
+| BMI materiallari | [../bmi](../bmi/README.md) |

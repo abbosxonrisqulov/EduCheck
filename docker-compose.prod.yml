@@ -1,0 +1,138 @@
+# EduCheck: production (bitta server). Batafsil: docs/deployment/README.md
+#
+#   cp .env.production.example .env.production        # qiymatlarni to'ldiring
+#   cp infrastructure/judge0/judge0.conf.example infrastructure/judge0/judge0.conf   # parollarni o'zgartiring
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Tashqariga faqat Caddy (80/443) ochiladi. API, PostgreSQL, Redis va Judge0 ichki tarmoqda.
+name: educheck-prod
+
+include:
+  # Judge0 sandbox (privileged, cgroup v1). Uning servislari shu loyiha tarmog'iga qo'shiladi: http://judge0-server:2358
+  - path: infrastructure/judge0/docker-compose.yml
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-educheck}
+      POSTGRES_USER: ${POSTGRES_USER:-educheck}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD berilmagan}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  api:
+    build: ./backend
+    image: educheck-api:${EDUCHECK_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Postgres: "Host=postgres;Database=${POSTGRES_DB:-educheck};Username=${POSTGRES_USER:-educheck};Password=${POSTGRES_PASSWORD}"
+      ConnectionStrings__Redis: "redis:6379,abortConnect=false"
+      Database__ApplyMigrationsOnStartup: "true"
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY berilmagan (openssl rand -base64 48)}
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
+      Cors__AllowedOrigins__0: https://${DOMAIN:-localhost}
+      Judge0__BaseUrl: ${JUDGE0_URL:-http://judge0-server:2358}
+      Judge0__AuthToken: ${JUDGE0_AUTH_TOKEN:-}
+      Ai__Provider: ${AI_PROVIDER:-none}
+      Ai__Model: ${AI_MODEL:-}
+      Ai__ApiKey: ${AI_API_KEY:-}
+      Ai__BaseUrl: ${AI_BASE_URL:-}
+    expose:
+      - "8080"
+    logging: *logging
+
+  web:
+    build: ./frontend
+    image: educheck-web:${EDUCHECK_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-${DOMAIN:-localhost}}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@example.com}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp" # HTTP/3
+    volumes:
+      - ./infrastructure/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # sertifikatlar
+      - caddy_config:/config
+    logging: *logging
+
+  # Kunlik zaxira: pg_dump + tekshiruv + eski nusxalarni o'chirish (infrastructure/backup/backup.sh).
+  db-backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      # API sog'lom bo'lgach (migratsiyalar qo'llangan) birinchi zaxira olinadi.
+      api:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-educheck}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-educheck}
+      BACKUP_DIR: /backups
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+    volumes:
+      - ./infrastructure/backup:/scripts:ro
+      - ${BACKUP_PATH:-./backups}:/backups
+    entrypoint: ["/bin/sh", "-c", "while true; do /bin/sh /scripts/backup.sh || echo 'ZAXIRA XATOSI'; sleep $${BACKUP_INTERVAL_SECONDS}; done"]
+    logging: *logging
+
+  # Monitoring (ixtiyoriy): Uptime Kuma sayt va API holatini kuzatadi, Telegram/email orqali ogohlantiradi.
+  #   docker compose -f docker-compose.prod.yml --env-file .env.production --profile monitoring up -d
+  # Faqat serverning o'zida ochiladi: ssh -L 3001:localhost:3001 user@server, keyin http://localhost:3001
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - uptime_kuma:/app/data
+    logging: *logging
+
+volumes:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
+  uptime_kuma:

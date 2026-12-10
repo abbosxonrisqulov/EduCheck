@@ -1,4 +1,5 @@
 using EduCheck.Domain.Entities;
+using EduCheck.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -13,8 +14,12 @@ public sealed class AiFeedbackConfiguration : IEntityTypeConfiguration<AiFeedbac
         builder.Property(f => f.Provider).HasMaxLength(50).IsRequired();
         builder.Property(f => f.Model).HasMaxLength(100).IsRequired();
         builder.Property(f => f.Language).HasMaxLength(5).IsRequired();
-        builder.Property(f => f.Explanation).IsRequired();
+        builder.Property(f => f.Status).HasConversion<string>().HasMaxLength(32)
+            .HasDefaultValue(AiFeedbackStatus.Ready).HasSentinel((AiFeedbackStatus)0);
+        builder.Property(f => f.ErrorMessage).HasMaxLength(2000);
         builder.HasIndex(f => f.SubmissionId);
+        builder.HasIndex(f => f.Status);
+        builder.HasIndex(f => new { f.RequestedById, f.CreatedAtUtc });
 
         builder.HasOne(f => f.Submission)
             .WithMany(s => s.AiFeedbacks)

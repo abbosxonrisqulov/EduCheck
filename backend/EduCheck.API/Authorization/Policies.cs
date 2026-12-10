@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using EduCheck.Application.Common;
 using EduCheck.Domain.Common;
 using EduCheck.Domain.Enums;
 using EduCheck.Infrastructure.Identity;
@@ -11,6 +12,7 @@ public static class Policies
 {
     public const string AdminOnly = nameof(AdminOnly);
     public const string TeacherOrAdmin = nameof(TeacherOrAdmin);
+    public const string StudentOnly = nameof(StudentOnly);
     /// <summary>Resurs egasi yoki administrator.</summary>
     public const string OwnerOrAdmin = nameof(OwnerOrAdmin);
 }
@@ -46,4 +48,11 @@ public static class ClaimsPrincipalExtensions
 
     public static Guid GetRequiredUserId(this ClaimsPrincipal user) =>
         user.GetUserId() ?? throw new UnauthorizedAccessException("Tokenda foydalanuvchi identifikatori yo'q.");
+
+    /// <summary>Tokendagi foydalanuvchi va rol: servislar ruxsatni shu orqali tekshiradi.</summary>
+    public static Actor ToActor(this ClaimsPrincipal user) =>
+        new(user.GetRequiredUserId(),
+            Enum.TryParse<UserRole>(user.FindFirstValue(AuthClaimTypes.Role), out var role)
+                ? role
+                : throw new UnauthorizedAccessException("Tokenda rol yo'q."));
 }
