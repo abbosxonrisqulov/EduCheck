@@ -79,7 +79,9 @@ public sealed class DockerCodeExecutor(IOptions<DockerExecutorOptions> options, 
             return new ExecutionOutcome(ExecutionOutcomeKind.InternalError, null, $"Til sozlanmagan: {request.Language}", null, null, null);
         }
 
+        var startedAt = DateTime.UtcNow;
         var containerName = "educheck-run-" + Guid.NewGuid().ToString("N");
+        logger.LogInformation("Docker sandbox: {Language} kodi bajarilmoqda ({Container})", request.Language, containerName);
         var psi = new ProcessStartInfo(settings.DockerPath)
         {
             RedirectStandardInput = true,
@@ -174,7 +176,68 @@ public sealed class DockerCodeExecutor(IOptions<DockerExecutorOptions> options, 
             throw new CodeExecutorUnavailableException($"Docker sandbox ishlamadi: {reason}");
         }
 
-        return DockerRunnerResult.Map(values, request.TimeLimitMs, request.MemoryLimitKb);
+        var outcome = DockerRunnerResult.Map(values, request.TimeLimitMs, request.MemoryLimitKb);
+        logger.LogInformation("Docker sandbox: {Language} → {Kind} (CPU {TimeMs} ms, {MemoryKb} KB, jami {ElapsedMs} ms)",
+            request.Language, outcome.Kind, outcome.TimeMs, outcome.MemoryKb, (int)(DateTime.UtcNow - startedAt).TotalMilliseconds);
+        return outcome;
+    }
+
+    /// <summary>
+    /// Ishga tushishdagi tekshiruv: docker CLI va daemon ishlayaptimi, image bormi. Muammo bo'lsa tushunarli matn qaytaradi.
+    /// </summary>
+    public async Task<string?> CheckAsync(CancellationToken ct = default)
+    {
+        var settings = options.Value;
+        var psi = new ProcessStartInfo(settings.DockerPath, ["image", "inspect", "--format", "{{.Id}}", settings.Image])
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Utf8,
+            StandardErrorEncoding = Utf8
+        };
+
+        Process? process;
+        try
+        {
+            process = Process.Start(psi);
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+        {
+            return $"docker topilmadi ({settings.DockerPath}): {ex.Message}. Docker Desktop o'rnatilgan va PATH'da ekanini tekshiring.";
+        }
+
+        if (process is null)
+        {
+            return "docker ishga tushmadi.";
+        }
+
+        using (process)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(30));
+            try
+            {
+                var stderrTask = process.StandardError.ReadToEndAsync(timeout.Token);
+                await process.StandardOutput.ReadToEndAsync(timeout.Token);
+                await process.WaitForExitAsync(timeout.Token);
+                var stderr = (await stderrTask).Trim();
+                if (process.ExitCode == 0)
+                {
+                    return null;
+                }
+
+                return stderr.Contains("No such image", StringComparison.OrdinalIgnoreCase)
+                    ? $"'{settings.Image}' image topilmadi. Loyiha ildizida: docker build -t {settings.Image} infrastructure/runner"
+                    : $"docker xatosi (Docker Desktop ishlayaptimi?): {stderr}";
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+                return "docker 30 soniyada javob bermadi: Docker Desktop ishga tushganini tekshiring.";
+            }
+        }
     }
 
     private async Task KillAsync(Process process, DockerExecutorOptions settings, string containerName)
