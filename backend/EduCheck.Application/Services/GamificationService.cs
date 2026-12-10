@@ -65,8 +65,9 @@ public sealed class GamificationService(ISubmissionRepository submissions, IStat
         foreach (var group in rows.GroupBy(r => r.AssignmentId))
         {
             var assignment = byId[group.Key];
+            // Bajarilgan = kamida bitta urinish ball olgan (0 ball bajarilgan hisoblanmaydi).
             var graded = group.Where(r => r.FinalScore.HasValue).ToList();
-            if (graded.Count == 0)
+            if (!graded.Any(r => r.FinalScore > 0))
             {
                 continue;
             }
@@ -77,8 +78,9 @@ public sealed class GamificationService(ISubmissionRepository submissions, IStat
             var firstFull = graded.FirstOrDefault(r => r.FinalScore >= max);
             var gained = (int)Math.Round(Math.Min(percent, 100));
 
-            events["persistent"].Add(graded[0].SubmittedAtUtc);
-            events["marathoner"].Add(graded[0].SubmittedAtUtc);
+            var firstScored = graded.First(r => r.FinalScore > 0).SubmittedAtUtc;
+            events["persistent"].Add(firstScored);
+            events["marathoner"].Add(firstScored);
 
             if (firstFull is not null)
             {

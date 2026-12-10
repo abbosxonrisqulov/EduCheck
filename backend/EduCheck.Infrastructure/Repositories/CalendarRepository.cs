@@ -22,8 +22,8 @@ public sealed class CalendarRepository(ApplicationDbContext db) : ICalendarRepos
                             (e.GroupId != null &&
                              (allGroupEvents ||
                               e.Group!.CuratorId == userId ||
-                              e.Group.Members.Any(m => m.UserId == userId)))))
-            .OrderBy(e => e.StartsAtUtc).ThenBy(e => e.Title)
+                              e.Group.Members.Any(m => m.UserId == userId))))
+                .OrderBy(e => e.StartsAtUtc).ThenBy(e => e.Title))
             .ToListAsync(ct);
 
     public async Task<IReadOnlyList<CalendarEvent>> ListPendingRemindersAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct = default) =>
