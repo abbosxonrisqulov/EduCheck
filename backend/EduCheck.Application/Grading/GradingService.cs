@@ -59,6 +59,12 @@ public sealed class GradingService(
         {
             return await HandleUnavailableAsync(job, submission, ex.Message, ct);
         }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            // Kutilmagan xato (masalan, bajaruvchidagi xato) vazifani "Running" holatida qoldirmasligi kerak:
+            // u ham qayta urinish sifatida hisoblanadi va 3 martadan keyin xato bilan yopiladi.
+            return await HandleUnavailableAsync(job, submission, $"Kutilmagan xato: {ex.GetType().Name}: {ex.Message}", ct);
+        }
 
         foreach (var result in results)
         {
