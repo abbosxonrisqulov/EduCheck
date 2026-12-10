@@ -3,6 +3,7 @@ import type {
   AiFeedbackStatus,
   AssignmentDifficulty,
   AssignmentStatus,
+  CalendarItemKind,
   NotificationType,
   ProgrammingLanguage,
   SubmissionStatus,
@@ -68,7 +69,10 @@ export const notificationTypeLabels = translated<NotificationType>('enums.notifi
   'DeadlineReminder',
   'SubmissionGraded',
   'FeedbackReady',
+  'EventReminder',
 ])
+
+export const calendarKindLabels = translated<CalendarItemKind>('enums.calendarKind', ['Deadline', 'Lesson', 'Exam', 'Reminder', 'Other'])
 
 /** Monaco Editor til identifikatorlari. */
 export const monacoLanguage: Record<ProgrammingLanguage, string> = {

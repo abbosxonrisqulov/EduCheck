@@ -15,6 +15,7 @@ type Form = {
   subjectId: string
   title: string
   description: string
+  topic: string
   language: ProgrammingLanguage
   difficulty: AssignmentDifficulty
   dueAt: string
@@ -36,6 +37,7 @@ const toForm = (a: Assignment): Form => ({
   subjectId: a.subjectId,
   title: a.title,
   description: a.description,
+  topic: a.topic ?? '',
   language: a.language,
   difficulty: a.difficulty,
   dueAt: toLocalInput(a.dueAtUtc),
@@ -71,6 +73,7 @@ function AssignmentEditor({ initial }: { initial: Assignment | null }) {
           subjectId: params.get('subjectId') ?? '',
           title: '',
           description: '',
+          topic: '',
           language: 'Python',
           difficulty: 'Medium',
           dueAt: defaultDue(),
@@ -95,6 +98,7 @@ function AssignmentEditor({ initial }: { initial: Assignment | null }) {
       subjectId: [required],
       title: [required, maxLength(200)],
       description: [required, maxLength(20000)],
+      topic: [maxLength(100)],
       dueAt: [required],
       maxScore: [numberRange(1, 1000)],
       maxAttempts: [numberRange(0, 100)],
@@ -120,6 +124,7 @@ function AssignmentEditor({ initial }: { initial: Assignment | null }) {
       timeLimitMs: Number(form.timeLimitMs),
       memoryLimitKb: Number(form.memoryLimitMb) * 1024,
       groupIds: form.groupIds,
+      topic: form.topic.trim() || null,
     }
 
     setBusy(true)
@@ -253,6 +258,9 @@ function AssignmentEditor({ initial }: { initial: Assignment | null }) {
             {(fid) => <input id={fid} value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="Ikki son yig‘indisi" />}
           </Field>
         </div>
+        <Field label="Mavzu" error={errors.topic} hint="Masalan: Sikllar, Massivlar. Analitikada mavzular bo‘yicha natijalarni ko‘rish uchun">
+          {(fid) => <input id={fid} value={form.topic} onChange={(e) => set('topic', e.target.value)} placeholder="Sikllar" />}
+        </Field>
         <Field label="Shart (tavsif)" error={errors.description} hint="Masala sharti, kirish va chiqish formati, misollar">
           {(fid) => <textarea id={fid} rows={8} value={form.description} onChange={(e) => set('description', e.target.value)} />}
         </Field>
